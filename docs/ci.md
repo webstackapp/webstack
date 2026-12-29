@@ -92,6 +92,9 @@ The tests with real builds use the published catalog (section 1).
    of each file.
 5. Complete the checklist with the installers of the draft. Then publish the
    draft.
+6. The next daily run of the pipeline in the binaries repository writes the
+   version to the catalog, and then the app tells its users. To do this
+   immediately, start `pipeline.yml` there by hand.
 
 To check an installer:
 `gh attestation verify <file> --repo webstackapp/webstack`.
