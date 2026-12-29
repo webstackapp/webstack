@@ -208,6 +208,17 @@ for (const { name, exe, config, args, php: kind, phpExe, tls } of CASES) describ
     expect(readFileSync(at('server.out'), 'utf8')).toContain('127.0.0.9 - [')
   })
 
+  it('runs PHP in a folder with a question mark in its name', async () => {
+    const root = at('what? [b]')
+    await mkdir(join(root, 'public'), { recursive: true })
+    await writeFile(join(root, 'public/index.php'), '<?php echo $_SERVER["SCRIPT_FILENAME"], "|", $_SERVER["SCRIPT_NAME"], "|", $_SERVER["QUERY_STRING"];')
+    await serve({ root })
+    const answer = (query: string) => ({ status: 200, body: [join(root, 'public/index.php'), '/index.php', query].join('|') })
+    expect(await get('/')).toMatchObject(answer(''))
+    expect(await get('/index.php?a=b.php?c')).toMatchObject(answer('a=b.php?c'))
+    expect(await get('/products/5?a=1')).toMatchObject(answer('a=1'))
+  })
+
   it('accepts a body up to the limit', async () => {
     await serve({ web: { ...base.web, max_upload_mb: 1 } })
     const post = (mb: number) => get('/', { method: 'POST' }, 'x'.repeat(mb * 1024 * 1024))
