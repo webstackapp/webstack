@@ -7,7 +7,8 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
-    // Windows can scan a new program for many seconds before it starts, and hooks start new programs.
+    // Windows can scan a new program for many seconds before it starts.
+    testTimeout: 30_000,
     hookTimeout: 60_000,
   },
 })

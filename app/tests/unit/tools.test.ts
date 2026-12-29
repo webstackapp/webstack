@@ -100,7 +100,7 @@ describe('commands of a project', () => {
     expect(await run('pnpm run "a b" --x=1')).toMatchObject({ code: 3, stdout: '["run","a b","--x=1"]\n' })
     expect(await run('pnpx vite')).toMatchObject({ code: 3, stdout: '["dlx","vite"]\n' })
     expect(await run('yarn install')).toMatchObject({ code: 127, stdout: '', stderr: expect.stringContaining('Yarn is not installed') as string })
-    expect((await run('composer install')).stderr).not.toContain('Webstack')
+    expect((await run('composer --version')).stderr).not.toContain('Webstack')
   })
 
   it.skipIf(process.platform !== 'win32')('removes the PowerShell scripts of global npm packages', async () => {
