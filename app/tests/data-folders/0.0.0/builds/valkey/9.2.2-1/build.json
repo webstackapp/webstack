@@ -1,0 +1,37 @@
+{
+  "artifacts": [
+    "a6a359c2665cb2eb04dddbe67cedec0c53e27c98dccfd884918a1efe7b813610"
+  ],
+  "extensions": [],
+  "installed": "2026-12-27T14:02:40.153525483Z",
+  "kind": "service",
+  "layout": {
+    "client": "bin/valkey-cli",
+    "server": "bin/valkey-server",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "licences": [
+    "Apache-2.0",
+    "BSD-3-Clause"
+  ],
+  "line": "9",
+  "name": "Valkey",
+  "notices": "LICENSES",
+  "package": "valkey",
+  "relocated": {
+    "files": [
+      {
+        "mode": "binary",
+        "path": "lib/libcrypto.so.3",
+        "placeholder": "/home/conda/feedstock_root/build_artifacts/openssl_split_1791097314820/_h_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placeho"
+      }
+    ],
+    "prefix": "/home/user/webstack/builds/valkey/9.2.2-1"
+  },
+  "requires": [],
+  "revision": 1,
+  "size": 38271883,
+  "version": "9.2.2"
+}

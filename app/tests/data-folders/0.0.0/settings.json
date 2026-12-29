@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "general": {
+    "theme": "dark",
+    "setup_done": true,
+    "close_to_tray": true,
+    "start_projects": "marked",
+    "check_updates": true,
+    "update_told": null,
+    "update_closed": null,
+    "close_note": false,
+    "windows_10_note": false,
+    "database_client": null
+  },
+  "apps": {
+    "editor": null,
+    "editor_command": null,
+    "git_client": null,
+    "git_client_command": null,
+    "terminal": "custom",
+    "terminal_command": "xterm -e {command}"
+  },
+  "notifications": {
+    "project": true,
+    "port": true,
+    "download": true,
+    "certificate": true,
+    "update": true
+  },
+  "defaults": {
+    "projects_folder": "/home/user/Sites",
+    "tld": "localhost",
+    "php_line": "8.5",
+    "node_line": null,
+    "package_manager": "npm",
+    "server": "nginx",
+    "https": true
+  },
+  "network": {
+    "http_port": 80,
+    "https_port": 443,
+    "port_min": 20000,
+    "port_max": 29999,
+    "hosts_file": false
+  },
+  "logs": {
+    "max_mb": 10
+  },
+  "shims": {
+    "php": true,
+    "node": true,
+    "database": false
+  }
+}

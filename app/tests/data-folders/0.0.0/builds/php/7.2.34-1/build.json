@@ -1,0 +1,374 @@
+{
+  "package": "php",
+  "name": "PHP",
+  "kind": "runtime",
+  "line": "7.2",
+  "version": "7.2.34",
+  "revision": 1,
+  "artifacts": [
+    "7f55c843d2cdcb986e515d34ee705e67977c27af02d188965e8b8f5239d8ea90"
+  ],
+  "installed": "2026-12-27T14:02:54.41375234Z",
+  "size": 102074438,
+  "layout": {
+    "bin": "bin",
+    "cafile": null,
+    "cgi": null,
+    "ext_dir": "ext",
+    "fpm": "sbin/php-fpm",
+    "openssl_conf": "share/openssl.cnf",
+    "php": "bin/php"
+  },
+  "extensions": [
+    {
+      "name": "core",
+      "type": "builtin"
+    },
+    {
+      "name": "date",
+      "type": "builtin"
+    },
+    {
+      "name": "filter",
+      "type": "builtin"
+    },
+    {
+      "name": "hash",
+      "type": "builtin"
+    },
+    {
+      "name": "libxml",
+      "type": "builtin"
+    },
+    {
+      "name": "openssl",
+      "type": "builtin"
+    },
+    {
+      "name": "pcntl",
+      "type": "builtin"
+    },
+    {
+      "name": "pcre",
+      "type": "builtin"
+    },
+    {
+      "name": "reflection",
+      "type": "builtin"
+    },
+    {
+      "name": "session",
+      "type": "builtin"
+    },
+    {
+      "name": "sodium",
+      "type": "builtin"
+    },
+    {
+      "name": "spl",
+      "type": "builtin"
+    },
+    {
+      "name": "standard",
+      "type": "builtin"
+    },
+    {
+      "name": "zlib",
+      "type": "builtin"
+    },
+    {
+      "default": true,
+      "file": "ext/opcache.so",
+      "name": "opcache",
+      "type": "zend"
+    },
+    {
+      "default": true,
+      "file": "ext/json.so",
+      "name": "json",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/mysqlnd.so",
+      "name": "mysqlnd",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/pdo.so",
+      "name": "pdo",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/xml.so",
+      "name": "xml",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/dom.so",
+      "name": "dom",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/mbstring.so",
+      "name": "mbstring",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/igbinary.so",
+      "name": "igbinary",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/msgpack.so",
+      "name": "msgpack",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/bcmath.so",
+      "name": "bcmath",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/calendar.so",
+      "name": "calendar",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/ctype.so",
+      "name": "ctype",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/curl.so",
+      "name": "curl",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/exif.so",
+      "name": "exif",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/fileinfo.so",
+      "name": "fileinfo",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/ftp.so",
+      "name": "ftp",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/gd.so",
+      "name": "gd",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/gettext.so",
+      "name": "gettext",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/iconv.so",
+      "name": "iconv",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/intl.so",
+      "name": "intl",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/mysqli.so",
+      "name": "mysqli",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/pdo_mysql.so",
+      "name": "pdo_mysql",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/pdo_pgsql.so",
+      "name": "pdo_pgsql",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/pdo_sqlite.so",
+      "name": "pdo_sqlite",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/pgsql.so",
+      "name": "pgsql",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/phar.so",
+      "name": "phar",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/posix.so",
+      "name": "posix",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/readline.so",
+      "name": "readline",
+      "type": "php"
+    },
+    {
+      "default": false,
+      "file": "ext/redis.so",
+      "name": "redis",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/shmop.so",
+      "name": "shmop",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/simplexml.so",
+      "name": "simplexml",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/soap.so",
+      "name": "soap",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/sockets.so",
+      "name": "sockets",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/sqlite3.so",
+      "name": "sqlite3",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/sysvmsg.so",
+      "name": "sysvmsg",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/sysvsem.so",
+      "name": "sysvsem",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/sysvshm.so",
+      "name": "sysvshm",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/tokenizer.so",
+      "name": "tokenizer",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/wddx.so",
+      "name": "wddx",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/xmlreader.so",
+      "name": "xmlreader",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/xmlwriter.so",
+      "name": "xmlwriter",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/xsl.so",
+      "name": "xsl",
+      "type": "php"
+    },
+    {
+      "default": true,
+      "file": "ext/zip.so",
+      "name": "zip",
+      "type": "php"
+    },
+    {
+      "default": false,
+      "file": "ext/xdebug.so",
+      "name": "xdebug",
+      "type": "zend"
+    }
+  ],
+  "requires": [],
+  "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Attribution",
+    "FTL",
+    "GD",
+    "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "ICU",
+    "IJG",
+    "ISC",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "MIT",
+    "OLDAP-2.8",
+    "PHP-3.01",
+    "PostgreSQL",
+    "X11-distribute-modifications-variant",
+    "Xdebug-1.03",
+    "Zend-2.0",
+    "Zlib",
+    "blessing",
+    "bzip2-1.0.6",
+    "curl",
+    "libpng-2.0"
+  ],
+  "notices": "LICENSES",
+  "relocated": null
+}

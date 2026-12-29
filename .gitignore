@@ -1,0 +1,12 @@
+node_modules/
+target/
+app/out/
+app/dist/
+app/resources/bin/*
+!app/resources/bin/.gitkeep
+app/resources/licences.json
+*.log
+.DS_Store
+*.tsbuildinfo
+app/test-results/
+app/playwright-report/

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "shop",
+  "name": "Shop",
+  "root": "/home/user/Sites/shop",
+  "mode": "php",
+  "php": {
+    "line": "8.5",
+    "build": null,
+    "extensions": {
+      "redis": true,
+      "xdebug": true
+    },
+    "custom_extensions": [],
+    "settings": {
+      "memory_limit": "512M"
+    },
+    "workers": 3
+  },
+  "node": null,
+  "server": {
+    "type": "nginx",
+    "manual": false,
+    "port": 20000
+  },
+  "web": {
+    "document_root": "",
+    "index": [
+      "index.php",
+      "index.html"
+    ],
+    "url_handling": "none",
+    "max_upload_mb": 64,
+    "timeout_s": 120,
+    "compression": true,
+    "directory_listing": false,
+    "cors": false,
+    "headers": [],
+    "redirects": [],
+    "access_log": true,
+    "error_log_level": "warn",
+    "proxy_routes": []
+  },
+  "hostnames": [
+    "shop.test",
+    "admin.shop.test"
+  ],
+  "https": "redirect",
+  "hosts_mode": "keep",
+  "env": [
+    {
+      "name": "APP_ENV",
+      "value": "value",
+      "secret": false
+    },
+    {
+      "name": "API_KEY",
+      "value": "value",
+      "secret": true
+    }
+  ],
+  "commands": [
+    {
+      "id": "queue",
+      "name": "Queue",
+      "kind": "process",
+      "cmd": "php artisan queue:work",
+      "cwd": "",
+      "env": [],
+      "autostart": true,
+      "restart": {
+        "policy": "always",
+        "max_retries": 3
+      },
+      "stop_timeout_s": 10,
+      "serves_http": null
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "kind": "task",
+      "cmd": "echo ok",
+      "cwd": "",
+      "env": [],
+      "autostart": true,
+      "restart": {
+        "policy": "on-failure",
+        "max_retries": 5
+      },
+      "stop_timeout_s": 10,
+      "serves_http": null
+    }
+  ],
+  "proxy_command": null,
+  "services": [
+    {
+      "instance": "mysql-8.4-shared",
+      "account": {
+        "databases": [
+          "shop"
+        ],
+        "user": "shop",
+        "password": "password"
+      }
+    },
+    {
+      "instance": "postgresql-17-shop",
+      "account": {
+        "databases": [
+          "shop"
+        ],
+        "user": "shop",
+        "password": "password"
+      }
+    },
+    {
+      "instance": "redis-shared",
+      "account": null
+    },
+    {
+      "instance": "mailpit",
+      "account": null
+    }
+  ],
+  "autostart": false,
+  "pinned": true
+}

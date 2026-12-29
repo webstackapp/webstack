@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "mariadb-11.8-shared",
+  "service": "mariadb",
+  "line": "11.8",
+  "project": null,
+  "port": 3307,
+  "web_port": null,
+  "pinned": false,
+  "admin_password": "password",
+  "kept": []
+}

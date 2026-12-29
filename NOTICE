@@ -1,0 +1,21 @@
+Webstack
+
+The MIT licence in the file LICENSE covers the source code, the documents and
+the build files of this repository, except the parts below.
+
+Parts of other projects keep their own licences:
+
+- `app/build/after-remove.sh` is a changed copy of a script of electron-builder.
+  Its licence text is in the file.
+- `scripts/licences/` has licence texts of the libraries and tools that the app
+  uses.
+- The installers contain Electron, libraries and parts of installer tools. "About"
+  in the app shows all of them with their licence texts.
+- The programs that the app downloads, such as PHP, nginx and MySQL, are not part
+  of Webstack. Each one keeps its own licence.
+
+The licence does not give the right to use the name "Webstack" or its icon for a
+different or changed product.
+
+The names and trademarks of other products belong to their owners. Webstack is not
+connected with these projects.

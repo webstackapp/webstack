@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "mailpit",
+  "service": "mailpit",
+  "line": "1",
+  "project": null,
+  "port": 1025,
+  "web_port": 8025,
+  "pinned": false,
+  "admin_password": null,
+  "kept": []
+}

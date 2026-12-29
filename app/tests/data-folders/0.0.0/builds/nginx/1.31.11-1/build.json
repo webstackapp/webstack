@@ -1,0 +1,45 @@
+{
+  "artifacts": [
+    "6d3e30e45049c5797192bc671bcf9639ac1d644e0437f53c8f9f20904d6eb6e4"
+  ],
+  "extensions": [],
+  "installed": "2026-12-27T14:02:19.828232866Z",
+  "kind": "server",
+  "layout": {
+    "server": "sbin/nginx",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "Zlib"
+  ],
+  "line": "1",
+  "name": "nginx",
+  "notices": "LICENSES",
+  "package": "nginx",
+  "relocated": {
+    "files": [
+      {
+        "mode": "binary",
+        "path": "lib/libcrypto.so.3",
+        "placeholder": "/home/conda/feedstock_root/build_artifacts/openssl_split_1791097314820/_h_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placeho"
+      },
+      {
+        "mode": "binary",
+        "path": "sbin/nginx",
+        "placeholder": "/home/conda/feedstock_root/build_artifacts/bld/rattler-build_nginx_hf2e1919_1796846148/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold"
+      }
+    ],
+    "prefix": "/home/user/webstack/builds/nginx/1.31.11-1"
+  },
+  "requires": [],
+  "revision": 1,
+  "size": 12715638,
+  "version": "1.31.11"
+}

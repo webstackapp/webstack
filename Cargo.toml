@@ -1,0 +1,53 @@
+[workspace]
+resolver = "3"
+members = ["companion/webstack", "companion/rpc", "companion/supervisor", "companion/catalog", "companion/certs", "companion/helper", "companion/shim", "companion/path", "companion/cli"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Without optimization, one SLH-DSA signature or check takes seconds.
+[profile.dev.package.minisign]
+opt-level = 3
+[profile.dev.package.minisign-verify]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ts-rs = { version = "12", features = ["serde-json-impl"] }
+libc = "0.2"
+base64 = "0.23"
+windows-sys = "0.61"
+webstack-rpc = { path = "companion/rpc" }
+webstack-catalog = { path = "companion/catalog" }
+webstack-helper = { path = "companion/helper" }
+webstack-supervisor = { path = "companion/supervisor" }
+webstack-certs = { path = "companion/certs" }
+webstack-shim = { path = "companion/shim" }
+webstack-cli = { path = "companion/cli" }
+webstack-path = { path = "companion/path" }
+minisign-verify = "0.3"
+time = { version = "0.3", features = ["parsing", "formatting"] }
+sha2 = "0.11"
+hex = "0.4"
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+zstd = "0.13"
+liblzma = { version = "0.4", default-features = false, features = ["static"] }
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tempfile = "3"
+minisign = "0.11"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
+x509-parser = "0.18"
+sha1 = "0.11"

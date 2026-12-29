@@ -1,0 +1,97 @@
+# Unit tests and checks on each pull request and on `main`. Linux only.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-ci-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-ci-${{ runner.os }}-
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Install JS dependencies
+        run: |
+          corepack enable
+          pnpm config set store-dir ~/.local/share/pnpm/store
+          pnpm install --frozen-lockfile
+
+      - name: Tests of the repository scripts
+        run: node --test scripts/*.test.mjs
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      - name: RPC types are up to date
+        run: |
+          if [ -n "$(git status --porcelain -- app/src/shared/rpc)" ]; then
+            git status --porcelain -- app/src/shared/rpc
+            echo "::error::app/src/shared/rpc changed. Run 'cargo test -p webstack-rpc' and commit the files."
+            exit 1
+          fi
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Type check (tsc, vue-tsc)
+        run: pnpm typecheck
+
+      # The other real programs, nginx, Apache and PHP, are on the runner.
+      - name: Caddy for the tests
+        run: |
+          curl -fsSL --retry 3 -o caddy.tgz "https://github.com/caddyserver/caddy/releases/download/v$VERSION/caddy_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  caddy.tgz" | sha256sum --check
+          tar -xzf caddy.tgz -C "$RUNNER_TEMP" caddy
+          rm caddy.tgz
+          echo "TEST_CADDY=$RUNNER_TEMP/caddy" >> "$GITHUB_ENV"
+        env:
+          VERSION: 2.11.9
+          SHA256: 5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb
+
+      - name: Vitest
+        run: pnpm test

@@ -1,0 +1,43 @@
+[package]
+name = "webstack"
+description = "Webstack companion: shim, supervisor, guard, helper and CLI in one binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Child process for the integration tests. It is not part of the app.
+[[bin]]
+name = "webstack-test-child"
+path = "tests/bin/test_child.rs"
+test = false
+
+[dependencies]
+serde_json.workspace = true
+time = { workspace = true, features = ["macros"] }
+webstack-catalog.workspace = true
+webstack-certs.workspace = true
+webstack-cli.workspace = true
+webstack-helper.workspace = true
+webstack-path.workspace = true
+webstack-shim.workspace = true
+webstack-supervisor.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+tempfile.workspace = true
+
+# For the test child.
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(any(target_os = "linux", windows))'.dependencies]
+webstack-rpc.workspace = true

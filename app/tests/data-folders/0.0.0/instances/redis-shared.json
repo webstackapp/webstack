@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "redis-shared",
+  "service": "redis",
+  "line": "9",
+  "project": null,
+  "port": 6379,
+  "web_port": null,
+  "pinned": false,
+  "admin_password": null,
+  "kept": []
+}

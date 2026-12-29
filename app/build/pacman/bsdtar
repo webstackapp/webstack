@@ -1,0 +1,3 @@
+#!/bin/sh
+# For ../artifact-build-started.mjs.
+exec /usr/bin/bsdtar --uid 0 --gid 0 "$@"

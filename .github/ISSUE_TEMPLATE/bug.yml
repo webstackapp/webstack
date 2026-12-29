@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: Also say what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The steps that show the problem.
+      placeholder: |
+        1. Open a project
+        2. Click "Start"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Webstack
+      description: See "Settings", "About".
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options: [macOS, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: Version of the operating system
+      placeholder: For example macOS 15.5, Windows 11 24H2, Fedora 45
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages and logs
+      description: >-
+        You can attach the file of "Export diagnostics". Read it first, and remove
+        what other people must not see. This page is public.

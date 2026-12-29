@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "postgresql-17-shop",
+  "service": "postgresql",
+  "line": "17",
+  "project": "shop",
+  "port": 5432,
+  "web_port": null,
+  "pinned": false,
+  "admin_password": "password",
+  "kept": []
+}

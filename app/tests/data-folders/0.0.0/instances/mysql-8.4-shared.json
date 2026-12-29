@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "mysql-8.4-shared",
+  "service": "mysql",
+  "line": "8.4",
+  "project": null,
+  "port": 3306,
+  "web_port": null,
+  "pinned": false,
+  "admin_password": "password",
+  "kept": [
+    {
+      "databases": [
+        "old"
+      ],
+      "user": "old",
+      "password": "password"
+    }
+  ]
+}

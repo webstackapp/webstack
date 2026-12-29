@@ -1,0 +1,7 @@
+packages:
+  - app
+# Electron downloads its binary on first run; no install script needed.
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - electron-winstaller

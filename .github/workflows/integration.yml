@@ -1,0 +1,307 @@
+# Build, integration and smoke tests on Linux, Windows and macOS.
+# They run one time, when a pull request gets the label "ready". The result is
+# the required check "platforms". A new commit does not have this check: remove
+# the label and add it again.
+name: integration
+
+on:
+  pull_request:
+    branches: [main]
+    # `synchronize` runs no job. It only cancels a run on an older commit.
+    types: [labeled, synchronize]
+  schedule:
+    - cron: '17 4 * * 1' # Monday 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the installers (kept 1 day)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Another label must not cancel a run.
+  group: integration-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name || 'ready' }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  plan:
+    if: github.event_name != 'pull_request' || (github.event.action == 'labeled' && github.event.label.name == 'ready' && !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+      live: ${{ steps.plan.outputs.live }}
+      schema: ${{ steps.plan.outputs.schema }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          LIVE: ${{ contains(github.event.pull_request.labels.*.name, 'ci:live-catalog') }}
+        run: |
+          needed=true
+          live=true
+          schema=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only "$BASE...$HEAD")
+            grep -qvE '^(docs/|\.githooks/)|\.md$' <<< "$files" || needed=false
+            # The code that installs and starts programs.
+            if [ "$LIVE" = false ] && ! grep -qE '^(companion/(catalog|path|shim|supervisor|webstack)/|app/src/main/(builds\.ts|core\.ts|index\.ts|(catalog|companion|config|projects|runtime|services|shims|storage)/)|app/tests/(e2e/live-catalog\.spec|unit/services-real\.test)\.ts$|Cargo\.lock$)' <<< "$files"; then
+              live=false
+            fi
+            # The code that reads the catalog.
+            grep -qE '^(schema/|companion/catalog/|app/src/main/catalog/)' <<< "$files" || schema=false
+          fi
+          echo "Needed: $needed. Published catalog: $live. Catalog schema: $schema"
+          echo "live=$live" >> "$GITHUB_OUTPUT"
+          echo "schema=$schema" >> "$GITHUB_OUTPUT"
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
+  # Not for each pull request, because a change in the binaries repository must
+  # not make an unrelated pull request fail.
+  schema:
+    name: catalog schema
+    needs: plan
+    if: needs.plan.outputs.schema == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The copy is the same as in the binaries repository
+        env:
+          FILE: schema/catalog-v1.schema.json
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/schema.json" "https://raw.githubusercontent.com/webstackapp/webstack-binaries/main/$FILE"
+          if ! diff -u "$FILE" "$RUNNER_TEMP/schema.json"; then
+            echo "::error::$FILE is different in webstack-binaries. Copy it from there, then run 'cargo test -p webstack-catalog --test schema'."
+            exit 1
+          fi
+
+  build:
+    name: build (${{ matrix.os }})
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runner: ubuntu-24.04 }
+          - { os: windows, runner: windows-2025 }
+          - { os: macos, runner: macos-15 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-int-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-int-${{ runner.os }}-
+
+      - name: Linux packages for rpm and pacman targets, and certutil for the tests
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm libarchive-tools xvfb libnss3-tools
+
+      - name: Install JS dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @webstack/app exec node node_modules/electron/install.js
+
+      # ci.yml runs these tests and the unit tests on Linux.
+      - name: cargo test (supervisor, local test catalog)
+        if: runner.os != 'Linux'
+        run: cargo test --workspace --locked
+
+      - name: Test catalog for the smoke test
+        if: runner.os == 'Linux'
+        run: cargo build --workspace --bins --examples --locked
+
+      # Installs the root helper and changes the hosts file of the runner.
+      - name: Hosts, ports and helper on the real system
+        timeout-minutes: 5
+        run: cargo test -p webstack --test helper --locked -- --ignored
+
+      - name: Build companion and app
+        run: pnpm build
+
+      - name: Unit tests
+        if: runner.os != 'Linux'
+        run: pnpm test
+
+      # Not on Windows, the slowest platform. It tests the packaged app.
+      - name: Smoke test (dev build)
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a pnpm test:e2e; else pnpm test:e2e; fi
+
+      - name: Installers (electron-builder)
+        env:
+          # The compression of the Windows installer takes more than a minute.
+          COMPRESSION: ${{ runner.os == 'Windows' && github.event_name == 'pull_request' && 'store' || 'normal' }}
+        run: |
+          builder() { pnpm --filter @webstack/app exec electron-builder --config electron-builder.yml --publish never -c.compression="$COMPRESSION" "$@"; }
+          log="$RUNNER_TEMP/electron-builder.log"
+          if ! builder 2>&1 | tee "$log"; then
+            # On Windows, makensis writes the installer, runs it and writes it
+            # again. Another program can still have the file open at that time.
+            # Then make the installer one more time from the packaged app.
+            [ "$RUNNER_OS" = Windows ] || exit 1
+            grep -q "Can't open output file" "$log" || exit 1
+            builder --prepackaged dist/win-unpacked
+          fi
+
+      - name: Linux programs work with the oldest supported glibc
+        if: runner.os == 'Linux'
+        run: node scripts/check-glibc.mjs app/dist/linux-unpacked
+
+      # The others have licences that need more (app/build/artifact-build-started.mjs).
+      - name: libnotify is the only library that electron-builder adds to the AppImage
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$GITHUB_WORKSPACE"/app/dist/*.AppImage --appimage-extract 'usr/lib/*' > /dev/null
+          libraries="$(ls squashfs-root/usr/lib)"
+          rm -r squashfs-root
+          echo "$libraries"
+          test -n "$libraries"
+          if grep -v '^libnotify\.so\.' <<< "$libraries"; then exit 1; fi
+
+      - name: Smoke test (packaged app)
+        env:
+          # Downloads real builds. Not for each pull request, because the published catalog can change.
+          LIVE_CATALOG: ${{ needs.plan.outputs.live }}
+          LIVE_CATALOG_KEEP: ${{ runner.temp }}/services
+        run: |
+          case "$RUNNER_OS" in
+            Linux) export WEBSTACK_EXE="$PWD/app/dist/linux-unpacked/webstack-app"; xvfb-run -a pnpm test:e2e ;;
+            macOS) export WEBSTACK_EXE="$PWD/app/dist/mac-arm64/Webstack.app/Contents/MacOS/Webstack"; pnpm test:e2e ;;
+            Windows) export WEBSTACK_EXE="$PWD/app/dist/win-unpacked/webstack.exe"; pnpm test:e2e ;;
+          esac
+
+      - name: Data of real databases
+        if: needs.plan.outputs.live == 'true'
+        env:
+          TEST_SERVICES: ${{ runner.temp }}/services
+        run: pnpm --filter @webstack/app exec vitest run tests/unit/services-real.test.ts
+
+      # These tests need the debug companion, which accepts a test catalog.
+      - name: Runtimes and services (dev build)
+        if: runner.os == 'Windows'
+        run: pnpm test:e2e runtimes services
+
+      # They show what was in the window.
+      - name: Windows of the smoke tests that failed
+        if: failure()
+        run: cat app/test-results/*/error-context.md || true
+
+      - name: Linux package installs and removes the helper
+        if: runner.os == 'Linux'
+        run: |
+          helper=/usr/libexec/webstack/webstack-helper
+          cp /etc/hosts "$RUNNER_TEMP/hosts"
+          # The package deletes the key of the local CA in the home folders.
+          home="$(getent passwd "$(id -u)" | cut -d: -f6)"
+          ca="$home/.local/share/webstack/ca"
+          # The same in a data folder that the user selected.
+          selected="$RUNNER_TEMP/selected data"
+          mkdir -p "$ca" "$selected/ca" "$home/.config/Webstack"
+          touch "$ca/root-key.pem" "$selected/ca/root-key.pem"
+          printf '{"schema":1,"path":"%s"}' "$selected" > "$home/.config/Webstack/data-folder.json"
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y ./app/dist/*.deb
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y --reinstall ./app/dist/*.deb
+          test -e "$ca/root-key.pem"
+          sudo $helper install --uid "$(id -u)"
+          systemctl is-active webstack-helper.service
+          printf '# BEGIN Webstack\n127.0.0.1 package.test\n# END Webstack\n' | sudo tee -a /etc/hosts
+          sudo apt-get -o DPkg::Lock::Timeout=300 remove -y webstack
+          test ! -e "$ca/root-key.pem" -a ! -e "$selected/ca/root-key.pem"
+          rm -r "$ca" "$selected" "$home/.config/Webstack/data-folder.json"
+          diff /etc/hosts "$RUNNER_TEMP/hosts"
+          ! systemctl is-active webstack-helper.service
+          test ! -e $helper -a ! -e /etc/webstack
+          for f in app/dist/*.rpm app/dist/*.pacman; do bsdtar -tf "$f" | grep webstack-helper; done
+          # pacman compares the installed files with this list. The user of this computer must not be in it.
+          bsdtar -xOf app/dist/*.pacman .MTREE | gunzip > "$RUNNER_TEMP/mtree"
+          grep -q 'uid=0 gid=0' "$RUNNER_TEMP/mtree"
+          if grep -E '[ug]id=[1-9]' "$RUNNER_TEMP/mtree"; then exit 1; fi
+
+      # Silent, so it shows no dialog. The dialogs are in docs/release-checklist.md.
+      - name: Windows installer updates and removes the app
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        env:
+          MSYS_NO_PATHCONV: 1
+        run: scripts/test-windows-installer.sh app/dist/*.exe
+
+      - name: List installers
+        run: ls -la app/dist
+
+      - name: Upload installers
+        if: inputs.upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.os }}
+          retention-days: 1
+          path: |
+            app/dist/*.dmg
+            app/dist/*.exe
+            app/dist/*.deb
+            app/dist/*.AppImage
+            app/dist/*.rpm
+            app/dist/*.pacman
+
+  # A skipped job counts as a pass for a required check. So this job always runs
+  # when the label is "ready", and has a different name for the other events.
+  result:
+    name: ${{ github.event.action == 'labeled' && github.event.label.name == 'ready' && !github.event.pull_request.draft && 'platforms' || 'platforms (not started)' }}
+    needs: [plan, schema, build]
+    if: always() && github.event.action == 'labeled' && github.event.label.name == 'ready' && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          NEEDED: ${{ needs.plan.outputs.needed }}
+          SCHEMA: ${{ needs.schema.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "Plan: $PLAN. Catalog schema: $SCHEMA. Build: $BUILD."
+          [ "$PLAN" = success ]
+          [[ "$SCHEMA" = success || "$SCHEMA" = skipped ]]
+          if [ "$NEEDED" = false ]; then
+            echo 'The build is not necessary: only documents changed.'
+          else
+            [ "$BUILD" = success ]
+          fi

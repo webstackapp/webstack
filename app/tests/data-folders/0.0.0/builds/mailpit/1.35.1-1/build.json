@@ -1,0 +1,26 @@
+{
+  "package": "mailpit",
+  "name": "Mailpit",
+  "kind": "service",
+  "line": "1",
+  "version": "1.35.1",
+  "revision": 1,
+  "artifacts": [
+    "f4c0d62fcb32faa9747037990dc7667a255224055c9ed482511448fd85e94e20"
+  ],
+  "installed": "2026-12-27T14:02:21.568600265Z",
+  "size": 29559852,
+  "layout": {
+    "server": "mailpit",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "MIT"
+  ],
+  "notices": "https://github.com/axllent/mailpit/blob/v1.35.1/LICENSE",
+  "relocated": null
+}

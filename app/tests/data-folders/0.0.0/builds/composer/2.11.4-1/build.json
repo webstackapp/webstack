@@ -1,0 +1,29 @@
+{
+  "package": "composer",
+  "name": "Composer",
+  "kind": "tool",
+  "line": "2",
+  "version": "2.11.4",
+  "revision": 1,
+  "artifacts": [
+    "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de"
+  ],
+  "installed": "2026-12-27T14:02:21.251359777Z",
+  "size": 3846884,
+  "layout": {
+    "commands": [
+      {
+        "file": "composer.phar",
+        "name": "composer",
+        "with": "php"
+      }
+    ]
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "MIT"
+  ],
+  "notices": "https://github.com/composer/composer/blob/2.11.4/LICENSE",
+  "relocated": null
+}

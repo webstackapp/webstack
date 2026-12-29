@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+/* The changes to the component styles are in the build config. */
+@source '../../electron.vite.config.ts';
+
+/* The colours and fonts of Webstack for Nuxt UI. Components use the names of Nuxt UI, for example `text-muted`. */
+@theme static {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, sans-serif;
+  --color-webstack-50: #eff4fe;
+  --color-webstack-100: #dce7fd;
+  --color-webstack-200: #c0d4fb;
+  --color-webstack-300: #95b6f8;
+  --color-webstack-400: #6a93f1;
+  --color-webstack-500: #2456c7;
+  --color-webstack-600: #1f4bb0;
+  --color-webstack-700: #1c4193;
+  --color-webstack-800: #1c3878;
+  --color-webstack-900: #1b3164;
+  --color-webstack-950: #14203f;
+}
+
+/* The primary colour as text. A dark background needs a lighter one than a button. */
+@theme inline {
+  --text-color-primary: var(--app-link);
+}
+
+/* A field has a border with a contrast of 3:1 or more, and text has 4.5:1 or more. */
+:root {
+  color-scheme: light dark;
+  --ui-success: #1a7f37;
+  --ui-warning: #8f5400;
+  --ui-text-dimmed: var(--ui-color-neutral-500);
+  --ui-border-accented: #8f8f99;
+  --app-link: var(--ui-primary);
+}
+
+.dark {
+  --ui-primary: #2f63d8;
+  --ui-success: #6fd58a;
+  --ui-warning: #ffc46b;
+  --ui-text-dimmed: var(--ui-color-neutral-400);
+  --ui-border-accented: var(--ui-color-neutral-500);
+  --app-link: #8fb0f7;
+}
+
+.dark .bg-primary {
+  color: #fff;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-default text-sm text-default select-none;
+  }
+
+  a,
+  button,
+  summary {
+    cursor: default;
+  }
+}
+
+/* The focus ring has a contrast of 3:1 or more. A field shows its focus with its border. */
+:focus-visible:not(input, textarea),
+:focus-visible::before {
+  outline-color: color-mix(in oklab, var(--app-link) 75%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible,
+  :focus-visible::before {
+    outline-color: var(--app-link) !important;
+  }
+}
+
+/* A contrast theme of Windows removes backgrounds and shadows, which show borders and states here. */
+@media (forced-colors: active) {
+  :is(input, textarea, .ring, .bg-primary, .bg-error, [role='combobox'], [role='checkbox'], [role='radio'], [role='dialog']):not(:focus-visible) {
+    outline: 1px solid ButtonBorder;
+  }
+
+  :is(
+      [aria-current='page'],
+      [aria-pressed='true'],
+      [role='tab'][data-state='active'],
+      [role='switch'][data-state='checked'],
+      [role='checkbox'][data-state='checked'],
+      [data-highlighted],
+      [data-slot='item']:has([role='radio'][data-state='checked'])
+    ) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+
+    &::before {
+      background: none !important;
+    }
+
+    * {
+      color: HighlightText !important;
+    }
+
+    :is(.ring, span[data-slot='base'], span[data-slot='trailingBadge']) {
+      background: none !important;
+      outline-color: HighlightText;
+    }
+  }
+
+  /* The tab itself shows that it is selected. */
+  [role='tablist'] > [data-slot='indicator'] {
+    display: none;
+  }
+
+  /* The start button of the open project is above its link. */
+  [aria-current='page'] + button {
+    forced-color-adjust: none;
+    background: none !important;
+    color: HighlightText !important;
+  }
+
+  [role='checkbox'] > * {
+    background: none !important;
+  }
+
+  [role='switch'] > * {
+    forced-color-adjust: none;
+    background: ButtonText !important;
+  }
+
+  [role='switch'][data-state='checked'] > * {
+    background: HighlightText !important;
+  }
+}

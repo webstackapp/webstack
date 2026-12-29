@@ -1,0 +1,53 @@
+{
+  "package": "postgresql",
+  "name": "PostgreSQL",
+  "kind": "service",
+  "line": "17",
+  "version": "17.12",
+  "revision": 1,
+  "artifacts": [
+    "942e8f6de1f41a60071ddb4976564a3ce85f236fa5725f9e71a9ae56e725bc49"
+  ],
+  "installed": "2026-12-27T14:02:37.827083144Z",
+  "size": 83504867,
+  "layout": {
+    "client": "lib/postgresql/17/bin/psql",
+    "dump": "lib/postgresql/17/bin/pg_dump",
+    "init": "lib/postgresql/17/bin/initdb",
+    "restore": "lib/postgresql/17/bin/pg_restore",
+    "server": "lib/postgresql/17/bin/postgres",
+    "stop": {
+      "command": [
+        "lib/postgresql/17/bin/pg_ctl",
+        "stop",
+        "-D",
+        "{data}",
+        "-m",
+        "fast",
+        "-W"
+      ],
+      "method": "command"
+    }
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Attribution",
+    "GPL-3.0-or-later",
+    "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "ICU",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "MIT",
+    "OLDAP-2.8",
+    "PostgreSQL",
+    "X11-distribute-modifications-variant",
+    "Zlib"
+  ],
+  "notices": "LICENSES",
+  "relocated": null
+}

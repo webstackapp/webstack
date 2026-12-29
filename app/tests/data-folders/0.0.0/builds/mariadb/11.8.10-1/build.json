@@ -1,0 +1,46 @@
+{
+  "package": "mariadb",
+  "name": "MariaDB",
+  "kind": "service",
+  "line": "11.8",
+  "version": "11.8.10",
+  "revision": 1,
+  "artifacts": [
+    "ffc49cd9a7e5ed14e844cccff2d2df17fdb6288753f959725c8e73095b1bf57b"
+  ],
+  "installed": "2026-12-27T14:02:22.986246707Z",
+  "size": 64327399,
+  "layout": {
+    "client": "bin/mariadb",
+    "dump": "bin/mariadb-dump",
+    "init_sql": [
+      "share/mariadb_system_tables.sql",
+      "share/mariadb_performance_tables.sql",
+      "share/mariadb_system_tables_data.sql",
+      "share/fill_help_tables.sql",
+      "share/maria_add_gis_sp_bootstrap.sql",
+      "share/mariadb_sys_schema.sql"
+    ],
+    "server": "bin/mariadbd",
+    "share": "share",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "LGPL-2.1-or-later",
+    "MIT",
+    "X11-distribute-modifications-variant",
+    "Zlib"
+  ],
+  "notices": "LICENSES",
+  "relocated": null
+}

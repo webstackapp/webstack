@@ -1,0 +1,119 @@
+# Installers. No code signing certificates in v1:
+# macOS is ad-hoc signed, Windows and Linux are not signed.
+appId: dev.webstackapp.webstack
+productName: Webstack
+executableName: webstack
+# No auto-update feed: the update check reads the catalog `app` field.
+publish: null
+copyright: Copyright © 2026 Webstack
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - resources/tray/**
+  - resources/licences.json
+# The companion goes next to app.asar: <resources>/bin/webstack[.exe].
+# `pnpm companion:build` copies it to resources/bin first.
+extraResources:
+  - from: resources/bin
+    to: bin
+    filter:
+      - webstack
+      - webstack.exe
+asarUnpack: []
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+# scripts/icons.mjs draws the icons of the app.
+mac:
+  icon: build/icon-mac.png
+  # The name of the bundle in Finder.
+  executableName: Webstack
+  target:
+    - target: dmg
+      arch: arm64
+  category: public.app-category.developer-tools
+  minimumSystemVersion: '15.0'
+  # The app starts without a Dock icon, and shows it with the first window.
+  extendInfo:
+    LSUIElement: true
+  # "-" = ad-hoc signature. No Developer ID, no notarisation.
+  identity: '-'
+  hardenedRuntime: false
+dmg:
+  writeUpdateInfo: false
+
+win:
+  # Has its own drawings for the small sizes.
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  # Per-user install, no admin prompt.
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: false
+  differentialPackage: false
+  # Only for automatic updates of an installation for all users.
+  packElevateHelper: false
+  # Cleans up at the uninstallation.
+  include: build/installer.nsh
+
+# The AppImage has its own FUSE library. The usual one needs libfuse2, which new
+# systems do not have. For a new version, also change build/artifact-build-started.mjs
+# and the versions and licences of its parts in scripts/licences.mjs.
+toolsets:
+  appimage: 1.0.3
+linux:
+  # The packages make a link to this name in /usr/bin. `webstack` is the command
+  # for the terminal.
+  executableName: webstack-app
+  icon: build/icons
+  target:
+    - target: AppImage
+      arch: x64
+    - target: deb
+      arch: x64
+    - target: rpm
+      arch: x64
+    - target: pacman
+      arch: x64
+  category: Development
+  maintainer: Webstack <noreply@webstackapp.dev>
+  synopsis: Local web project manager
+  syncDesktopName: true
+# The packages also install the helper. The AppImage has no root step
+# at installation, so the app copies the same files later.
+# Node.js needs libatomic. Electron needs libgbm and libasound, which the
+# default list does not have. `depends` would replace this list.
+deb:
+  fpm:
+    - --depends=libatomic1
+    - --depends=libgbm1
+    - '--depends=libasound2t64 | libasound2'
+    - &remove --before-remove=../companion/helper/files/before-remove.sh
+    - &helper resources/bin/webstack=/usr/libexec/webstack/webstack-helper
+    - &service ../companion/helper/files/webstack-helper.service=/usr/lib/systemd/system/webstack-helper.service
+    - &policy ../companion/helper/files/dev.webstack.setup-helper.policy=/usr/share/polkit-1/actions/dev.webstack.setup-helper.policy
+rpm:
+  afterRemove: build/after-remove.sh
+  fpm:
+    - '--depends=(libatomic or libatomic1)'
+    - '--depends=libgbm.so.1()(64bit)'
+    - '--depends=libasound.so.2()(64bit)'
+    # Without this, the empty folders stay after the removal.
+    - --directories=/opt/Webstack
+    - --directories=/usr/libexec/webstack
+    - *remove
+    - *helper
+    - *service
+    - *policy
+pacman:
+  # The default list has libraries that are part of Electron, and `http-parser`,
+  # which Arch does not have.
+  depends: [alsa-lib, gtk3, libatomic, libnotify, mesa, nss, xdg-utils]
+  fpm: [*remove, *helper, *service, *policy]
+artifactBuildStarted: ./build/artifact-build-started.mjs

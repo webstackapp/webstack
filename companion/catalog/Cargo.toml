@@ -1,0 +1,39 @@
+[package]
+name = "webstack-catalog"
+description = "Catalog client: signature and field checks, download, unpack, relocate (catalog.md, architecture.md 5)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+webstack-rpc.workspace = true
+webstack-supervisor.workspace = true
+ts-rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+minisign-verify.workspace = true
+time.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ureq.workspace = true
+zstd.workspace = true
+liblzma.workspace = true
+flate2.workspace = true
+tar.workspace = true
+zip.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_Security_Cryptography_Catalog",
+  "Win32_Security_Cryptography_Sip",
+  "Win32_Security_WinTrust",
+  "Win32_Storage_FileSystem",
+] }
+
+[dev-dependencies]
+minisign.workspace = true
+tempfile.workspace = true

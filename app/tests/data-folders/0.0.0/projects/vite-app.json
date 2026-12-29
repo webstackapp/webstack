@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "vite-app",
+  "name": "Vite app",
+  "root": "/home/user/Sites/vite",
+  "mode": "proxy",
+  "php": null,
+  "node": {
+    "line": "24",
+    "pm": "pnpm",
+    "pm_line": null
+  },
+  "server": {
+    "type": "nginx",
+    "manual": false,
+    "port": 20001
+  },
+  "web": {
+    "document_root": "",
+    "index": [
+      "index.php",
+      "index.html"
+    ],
+    "url_handling": "none",
+    "max_upload_mb": 64,
+    "timeout_s": 60,
+    "compression": true,
+    "directory_listing": false,
+    "cors": false,
+    "headers": [],
+    "redirects": [],
+    "access_log": true,
+    "error_log_level": "warn",
+    "proxy_routes": []
+  },
+  "hostnames": [
+    "vite-app.localhost"
+  ],
+  "https": "redirect",
+  "hosts_mode": "keep",
+  "env": [],
+  "commands": [
+    {
+      "id": "dev",
+      "name": "dev",
+      "kind": "process",
+      "cmd": "pnpm run dev",
+      "cwd": "",
+      "env": [],
+      "autostart": true,
+      "restart": {
+        "policy": "on-failure",
+        "max_retries": 5
+      },
+      "stop_timeout_s": 10,
+      "serves_http": {
+        "port": 5173,
+        "fixed": true,
+        "timeout_s": 60,
+        "hostname": null
+      }
+    }
+  ],
+  "proxy_command": "dev",
+  "services": [],
+  "autostart": false,
+  "pinned": false
+}

@@ -1,0 +1,26 @@
+{
+  "package": "caddy",
+  "name": "Caddy",
+  "kind": "server",
+  "line": "2",
+  "version": "2.11.9",
+  "revision": 1,
+  "artifacts": [
+    "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb"
+  ],
+  "installed": "2026-12-27T14:02:19.201201638Z",
+  "size": 50916979,
+  "layout": {
+    "server": "caddy",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "Apache-2.0"
+  ],
+  "notices": "https://github.com/caddyserver/caddy/blob/v2.11.9/LICENSE",
+  "relocated": null
+}

@@ -1,0 +1,12 @@
+[env]
+# ts-rs writes the generated TypeScript here.
+TS_RS_EXPORT_DIR = { value = "app/src/shared/rpc", relative = true }
+# AWS-LC ends the process if the CPU timing of the computer fails a test, which
+# can occur in a virtual machine. With this, it uses the random source of the
+# system.
+AWS_LC_SYS_NO_JITTER_ENTROPY = "1"
+
+# The companion must start on a computer without the Visual C++ runtime, because
+# it opens the data folder before the setup that installs the runtime.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

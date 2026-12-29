@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- The master of the app icon. scripts/icons.mjs makes all the files from it. -->
+<defs>
+<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6e78"/><stop offset="1" stop-color="#0c3a48"/></linearGradient>
+<linearGradient id="blocks" gradientUnits="userSpaceOnUse" x1="0" y1="196" x2="0" y2="828"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8fe3cd"/></linearGradient>
+<g id="mark">
+<path d="M200 268.0Q200 196 272 196.0L752 196.0Q824 196 824 268.0L824 358.0Q824 388 794 388.0L560 388.0Q530 388 530 358.0L530 332.0Q530 302 500 302.0L316 302.0Q286 302 286 332.0L286 358.0Q286 388 256 388.0L230 388.0Q200 388 200 358.0Z"/>
+<path d="M200 470.0Q200 440 230 440.0L308 440.0Q338 440 338 410.0L338 384.0Q338 354 368 354.0L448 354.0Q478 354 478 384.0L478 410.0Q478 440 508 440.0L794 440.0Q824 440 824 470.0L824 574.0Q824 604 794 604.0L768 604.0Q738 604 738 574.0L738 548.0Q738 518 708 518.0L524 518.0Q494 518 494 548.0L494 574.0Q494 604 464 604.0L230 604.0Q200 604 200 574.0Z"/>
+<path d="M200 686.0Q200 656 230 656.0L516 656.0Q546 656 546 626.0L546 600.0Q546 570 576 570.0L656 570.0Q686 570 686 600.0L686 626.0Q686 656 716 656.0L794 656.0Q824 656 824 686.0L824 756.0Q824 828 752 828.0L272 828.0Q200 828 200 756.0Z"/>
+</g>
+</defs>
+<rect width="1024" height="1024" rx="230" fill="url(#tile)"/>
+<rect x="4" y="4" width="1016" height="1016" rx="226" fill="none" stroke="#9ee6da" stroke-opacity=".26" stroke-width="8"/>
+<use href="#mark" y="16" fill="#031d26" opacity=".32"/>
+<use href="#mark" fill="url(#blocks)"/>
+</svg>

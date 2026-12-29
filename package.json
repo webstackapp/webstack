@@ -1,0 +1,29 @@
+{
+  "name": "webstack-root",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "dev": "pnpm --filter @webstack/app dev",
+    "build": "pnpm companion:build && pnpm --filter @webstack/app build",
+    "dist": "pnpm companion:build && pnpm --filter @webstack/app dist",
+    "companion:build": "node scripts/build-companion.mjs",
+    "lint": "pnpm --filter @webstack/app lint",
+    "typecheck": "pnpm --filter @webstack/app typecheck",
+    "test": "pnpm --filter @webstack/app test",
+    "test:e2e": "pnpm --filter @webstack/app test:e2e"
+  },
+  "pnpm": {
+    "overrides": {
+      "tar": "^8.0.2",
+      "semver@>=7.0.0 <7.8.6": "^7.8.6",
+      "minimatch@>=7.4.0 <11.0.8": "^11.0.8",
+      "glob@<14.0.6": "^14.0.6",
+      "plist@<5.0.1": "^5.2.2"
+    }
+  }
+}

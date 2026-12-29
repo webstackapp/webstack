@@ -1,0 +1,119 @@
+# Builds the installers of a version and puts them in a draft release. Start: push
+# a tag `v<version>`. The version must be the one in app/package.json and
+# Cargo.toml. A maintainer approves the job `release` (environment `release`),
+# and publishes the draft after the manual tests (docs/release-checklist.md).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      matrix:
+        include:
+          - { os: linux, runner: ubuntu-24.04 }
+          - { os: windows, runner: windows-2025 }
+          - { os: macos, runner: macos-15 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    # No cache: a cache of a different run must not get into a release.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: The tag is the version of the app and the companion
+        run: |
+          app="$(node -p "require('./app/package.json').version")"
+          companion="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)"
+          echo "Tag: $GITHUB_REF_NAME. App: $app. Companion: $companion."
+          [ "$GITHUB_REF_NAME" = "v$app" ]
+          [ "$GITHUB_REF_NAME" = "v$companion" ]
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Linux packages for rpm and pacman targets
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm libarchive-tools
+
+      - name: Install JS dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @webstack/app exec node node_modules/electron/install.js
+
+      - name: Installers
+        run: pnpm dist
+
+      - name: Linux programs work with the oldest supported glibc
+        if: runner.os == 'Linux'
+        run: node scripts/check-glibc.mjs app/dist/linux-unpacked
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            app/dist/*.dmg
+            app/dist/*.exe
+            app/dist/*.deb
+            app/dist/*.AppImage
+            app/dist/*.rpm
+            app/dist/*.pacman
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: installers
+        run: |
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+
+      # `gh attestation verify <file> --repo webstackapp/webstack` shows which
+      # commit and workflow made a file.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: installers/*
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --generate-notes --title "Webstack ${GITHUB_REF_NAME#v}"

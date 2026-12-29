@@ -1,0 +1,33 @@
+{
+  "package": "mysql",
+  "name": "MySQL",
+  "kind": "service",
+  "line": "8.4",
+  "version": "8.4.13.1",
+  "revision": 1,
+  "artifacts": [
+    "88a70ec3dd9b55a79c0767b352022de95ff9b6ba7db439b6a7577544b4dce160",
+    "2df3414357212f4b18269fc5f7b76f84854e5da043a92e11127c9048d3be6773"
+  ],
+  "installed": "2026-12-27T14:02:35.164465774Z",
+  "size": 233915799,
+  "layout": {
+    "client": "bin/mysql",
+    "dump": "bin/mysqldump",
+    "server": "bin/mysqld",
+    "share": "share",
+    "stop": {
+      "method": "signal"
+    }
+  },
+  "extensions": [],
+  "requires": [],
+  "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "X11-distribute-modifications-variant"
+  ],
+  "notices": "LICENSES",
+  "relocated": null
+}
