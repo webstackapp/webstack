@@ -3,7 +3,7 @@
 // LIVE_CATALOG_KEEP=<folder> keeps the builds for services-real.test.ts.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gunzipSync } from 'node:zlib'
@@ -350,8 +350,8 @@ test('installs the services from the published catalog and uses them from PHP (S
     if (keep) {
       await run.quit()
       await mkdir(keep, { recursive: true })
-      // Windows keeps a file of a program that just ended for a moment.
-      await expect(() => rename(join(data, 'builds'), join(keep, 'builds'))).toPass({ timeout: 30_000 })
+      // A copy, because the folder can be on a different drive.
+      await cp(join(data, 'builds'), join(keep, 'builds'), { recursive: true, verbatimSymlinks: true })
     }
   } catch (e) {
     const status = JSON.stringify(await Promise.all([call('projects:statuses'), call('services:list'), call('downloads:list')]).catch(String))
