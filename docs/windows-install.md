@@ -51,3 +51,13 @@ installation of Windows. Microsoft explains this in its
   WSL do not work.
 - The first start of a new version of PHP or of a server can need more time,
   because Windows possibly checks the new program.
+- At the first start of Vite, **Windows Firewall** can ask if other computers
+  may use Node.js. Select **Cancel**. Your browser opens the project without
+  this permission.
+
+## Uninstall
+
+A usual uninstallation also removes the changes to the system. A silent one
+(`/S`) shows no dialogs, so the permission for the hosts file and the trust in
+the certificate stay. Before a silent uninstallation, select **System > Remove
+all system changes** in Webstack.
