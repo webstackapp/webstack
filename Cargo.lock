@@ -1330,7 +1330,7 @@ dependencies = [
 
 [[package]]
 name = "webstack"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "base64",
  "libc",
@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-catalog"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "flate2",
  "hex",
@@ -1374,7 +1374,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-certs"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "aws-lc-rs",
  "hex",
@@ -1394,7 +1394,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-cli"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "libc",
  "serde",
@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-helper"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "base64",
  "libc",
@@ -1424,7 +1424,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-path"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "libc",
  "serde_json",
@@ -1437,7 +1437,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-rpc"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1446,7 +1446,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-shim"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -1456,7 +1456,7 @@ dependencies = [
 
 [[package]]
 name = "webstack-supervisor"
-version = "1.0.0"
+version = "0.9.0"
 dependencies = [
  "base64",
  "libc",
