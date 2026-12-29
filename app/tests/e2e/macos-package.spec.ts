@@ -142,7 +142,7 @@ async function page(project: Pick<Project, 'hostnames'>, path = ''): Promise<str
 }
 
 /** Opens an address with a WebDriver, and returns the text of the page. The browser refuses a certificate that is not trusted. */
-async function webdriver(program: string, args: string[], port: number, capabilities: object, url: string, shot: string): Promise<string> {
+async function webdriver(program: string, args: string[], port: number, capabilities: object, url: string, shot: string, script = 'return document.body.innerText'): Promise<string> {
   const driver = spawn(program, args, { stdio: 'ignore' })
   const send = async (method: string, path: string, body?: object): Promise<unknown> => {
     const r = await fetch(`http://127.0.0.1:${port}${path}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'content-type': 'application/json' } } : {}) })
@@ -156,7 +156,7 @@ async function webdriver(program: string, args: string[], port: number, capabili
     try {
       await send('POST', `/session/${sessionId}/url`, { url })
       await writeFile(join(out, shot), Buffer.from((await send('GET', `/session/${sessionId}/screenshot`)) as string, 'base64'))
-      return (await send('POST', `/session/${sessionId}/execute/sync`, { script: 'return document.body.innerText', args: [] })) as string
+      return (await send('POST', `/session/${sessionId}/execute/sync`, { script, args: [] })) as string
     } finally {
       await send('DELETE', `/session/${sessionId}`).catch(() => undefined)
     }
@@ -383,6 +383,48 @@ test('the installed package', async () => {
       await isUp(p.id)
       await expect.poll(() => page(p).catch(String), { timeout: 60_000 }).toMatch(/<title>\s*Laravel/)
       await ok('projects:stop', p.id)
+    })
+
+    await row('Laravel styles', 'The styles of Vite on the https page of Laravel', async () => {
+      const root = join(WORK, 'laravel')
+      const { packages } = await call('runtimes:list')
+      const line = packages.find((p) => p.id === 'node')!.lines.find((l) => l.newest && Number(l.line) % 2 === 0)!.line
+      const { commands } = await project('laravel')
+      const base = { env: [], cwd: '', autostart: false, restart: { policy: 'never' as const, max_retries: 0 }, stop_timeout_s: 5, serves_http: null }
+      await ok('projects:update', 'laravel', {
+        node: { line, pm: 'npm', pm_line: null },
+        commands: [
+          ...commands,
+          { ...base, id: 'npm', name: 'npm install', kind: 'task', cmd: 'npm install' },
+          { ...base, id: 'vite', name: 'Vite', kind: 'process', cmd: 'npm run dev', autostart: true, serves_http: { port: 21_555, fixed: true, timeout_s: 60, hostname: 'vite.laravel.test' } },
+        ],
+      })
+      await ok('projects:prepare', 'laravel', ['npm'])
+      const script = 'return JSON.stringify([...document.querySelectorAll("link[rel=stylesheet]")].map((e) => [e.href, e.sheet ? "loaded" : "not loaded"]))'
+      const look = async (what: string): Promise<string[]> => {
+        await ok('projects:start', 'laravel')
+        await isUp('laravel')
+        const found: string[] = []
+        const url = `https://laravel.test${mac ? '' : `:${(await call('router:status')).https}`}/`
+        const browser = await chromium.launch(mac ? { channel: 'chrome' } : { executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP *.test 127.0.0.1'] })
+        try {
+          const tab = await browser.newPage({ ignoreHTTPSErrors: !mac })
+          await tab.goto(url)
+          found.push(`Chrome ${await tab.evaluate(`(() => { ${script} })()`)}`)
+        } finally {
+          await browser.close()
+        }
+        if (mac) found.push(`Safari ${await webdriver('/usr/bin/safaridriver', ['-p', '4460'], 4460, { browserName: 'safari' }, url, `laravel-${what}.png`, script)}`)
+        await ok('projects:stop', 'laravel')
+        found.forEach((f) => note(`${what}: ${f}`))
+        return found
+      }
+      const usual = await look('usual')
+      const config = join(root, (await readdir(root)).find((n) => n.startsWith('vite.config.'))!)
+      const text = await readFile(config, 'utf8')
+      await writeFile(config, text.replace(/server: \{/, 'server: { origin: process.env.WEBSTACK_DEV_URL,'))
+      const origin = await look('with-origin')
+      for (const f of [...usual, ...origin]) expect(f).not.toContain('not loaded')
     })
 
     const open = (path: string): Promise<void> => app.evaluate(({ dialog }, p) => void (dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [p] })), path)
