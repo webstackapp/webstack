@@ -71,6 +71,8 @@ jobs:
       - name: Test
         timeout-minutes: 65
         run: |
+          # The usual shell of a Mac.
+          sudo chsh -s /bin/zsh "$USER"
           TEST_PASSWORD=$(openssl rand -hex 12)
           echo "::add-mask::$TEST_PASSWORD"
           export TEST_PASSWORD PACKAGE_TEST="$RUNNER_TEMP/results"
