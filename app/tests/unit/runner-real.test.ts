@@ -49,7 +49,8 @@ describe.skipIf(!COMPANION || !NGINX || !FPM || !CADDY)('a project with real pro
   afterEach(async () => {
     startButton.close()
     await companion.stop()
-    await rm(dir, { recursive: true, force: true })
+    // The runner can still write the config after the last change of a file.
+    await rm(dir, { recursive: true, force: true, maxRetries: 10 })
   })
 
   /** One request to the router, with the hostname in SNI and in the Host header. */
