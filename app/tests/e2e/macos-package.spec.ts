@@ -52,7 +52,7 @@ async function row(id: string, name: string, work: () => Promise<void>, macOnly 
   let result = 'pass'
   try {
     // A row that failed can leave the app closed.
-    if (window.isClosed()) await start()
+    if ((window as Page | undefined)?.isClosed()) await start()
     await test.step(`${id} ${name}`, work)
   } catch (e) {
     result = `FAIL: ${(e as Error).message.replaceAll(String.fromCharCode(27), '').slice(0, 1800)}`
