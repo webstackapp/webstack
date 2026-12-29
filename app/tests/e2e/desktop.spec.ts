@@ -63,6 +63,8 @@ test('the app continues when the window closes, and a new start opens the window
 
 test('without a tray, the window is minimized and the note shows one time (APP-14)', async () => {
   test.skip(process.platform !== 'linux')
+  // The user had a tray before, and saw its note.
+  await call('settings:update', { general: { close_note: true } })
   await answer(0)
   await run.app.evaluate(({ BrowserWindow }) => {
     const g = globalThis as { minimized?: number }
@@ -77,7 +79,7 @@ test('without a tray, the window is minimized and the note shows one time (APP-1
   await expect.poll(minimized).toBe(2)
   expect(await windows()).toBe(1)
   expect(await asked()).toEqual([expect.stringContaining('gnome-shell-extension-appindicator')])
-  expect(JSON.parse(await readFile(join(run.dir, 'data', 'settings.json'), 'utf8'))).toMatchObject({ general: { close_note: true } })
+  expect(JSON.parse(await readFile(join(run.dir, 'data', 'settings.json'), 'utf8'))).toMatchObject({ general: { no_tray_note: true } })
 })
 
 test('Linux shows no menu bar', async () => {

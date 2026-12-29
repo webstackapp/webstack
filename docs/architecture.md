@@ -361,9 +361,9 @@ this file. The types are in `companion/rpc` (`ShimIndex`).
   that has one. The line must have a build for the system.
 - The command of a preset is `<pm> run dev`, or `start` if there is no `dev`.
   The core adds arguments (`{port}`, `{hostname}`) only if the script is one
-  plain call of `next dev`, `nuxt dev` or `vite`. For all other scripts, the
-  process gets only the variables of 4.7. A command such as `pnpm run dev` that
-  the user writes gets the same arguments when it starts.
+  plain call of `next dev`, `nuxt dev`, `vite` or `vp dev` (Vite+). For all
+  other scripts, the process gets only the variables of 4.7. A command such as
+  `pnpm run dev` that the user writes gets the same arguments when it starts.
 - If a PHP project has Vite, its process and its install command become a part
   of the project. The process gets its own hostname (section 11).
 - The public folder is `public` for Laravel and Symfony, and for a different PHP
