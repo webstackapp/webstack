@@ -58,18 +58,27 @@ fn has_settings(ca: &Authority) -> Result<bool> {
 
 pub fn install(ca: &Authority) -> Result<()> {
     let keychain = keychain()?;
-    run(security()
+    let added = run(security()
         .args(["add-trusted-cert", "-r", "trustRoot", "-p", "ssl", "-k"])
         .arg(keychain)
-        .arg(&ca.cert_path))
-    .map(drop)
-    .map_err(cancelled)
+        .arg(&ca.cert_path));
+    // macOS adds the certificate before it shows the dialog. After "Cancel",
+    // the certificate must not stay there. The first error is the useful one.
+    if added.is_err() && has_settings(ca).is_ok_and(|yes| !yes) {
+        let _ = delete(ca);
+    }
+    added.map(drop).map_err(cancelled)
 }
 
 pub fn remove(ca: &Authority) -> Result<()> {
     if has_settings(ca)? {
         run(security().arg("remove-trusted-cert").arg(&ca.cert_path)).map_err(cancelled)?;
     }
+    delete(ca)
+}
+
+/// Deletes the certificate, but not its trust settings.
+fn delete(ca: &Authority) -> Result<()> {
     if in_keychain(ca)? {
         run(security()
             .args(["delete-certificate", "-Z", &sha1(ca)])

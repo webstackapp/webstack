@@ -394,6 +394,8 @@ Goals:
   file from a production site that redirects to HTTPS works. If the name of the
   project folder has a `?`, a rewrite rule needs a target that starts with `/`,
   for example `/index.php`: Apache reads the rest of a relative target as a query.
+  On macOS, PHP does not work with Apache in such a folder (status 403), because
+  newer versions of Apache refuse a PHP file with a `?` in its path. nginx works.
 - **WEB-24** Switching a project between nginx and Apache keeps all form
   settings (section 7.4). User-owned snippets and manual-mode files are
   specific to one server type; the app keeps them per type and warns that they

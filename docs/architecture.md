@@ -1086,9 +1086,10 @@ block again (6.5). Then it runs commands of the companion:
   on, also for stopped projects: at app start, after each change of a project,
   and every 6 hours. After a new certificate it reloads Caddy.
 - Trust per platform: macOS login keychain (`security add-trusted-cert -r
-  trustRoot -p ssl`); Windows `CurrentUser\Root`; Linux system store and Firefox
-  policy through the helper, Chrome NSS and existing Firefox profiles per user
-  with catalog `certutil`. macOS Firefox profiles: catalog `certutil`, profiles
+  trustRoot -p ssl`; it adds the certificate before the password dialog, so the
+  companion deletes the certificate again if the user cancels); Windows
+  `CurrentUser\Root`; Linux system store and Firefox policy through the helper,
+  Chrome NSS and existing Firefox profiles per user with catalog `certutil`. macOS Firefox profiles: catalog `certutil`, profiles
   from `profiles.ini`, skip profiles with no `cert9.db`. Without the catalog
   `certutil`, macOS and Linux use the one on `PATH`. If there is none, the store
   has the state `needs-certutil`, and its "Trust" action first downloads the
@@ -1121,6 +1122,9 @@ A process marked "serves HTTP" can get an extra hostname (PROC-16).
   `server.origin`. The project screen shows a copyable Vite config snippet for
   this. Hot reload needs no setting, because the client of Vite connects to the
   hostname that it came from.
+- Without `server.origin`, the Vite plugin of Laravel puts a local `http` address
+  in the page, for example `http://[::1]:5173`. Chrome loads these files on an
+  `https` page, but Safari blocks them.
 - The pages of the project load scripts from this hostname. The router accepts
   their origins (`Access-Control-Allow-Origin`), because Vite accepts only
   `localhost`.
