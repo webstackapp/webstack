@@ -86,15 +86,15 @@ async function watchDialogs(): Promise<void> {
     if (name.startsWith('?')) await appendFile(join(out, 'dialogs.log'), `${name}\n`)
     else if (name) {
       dialogs++
-      await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-${answer}.png`)]).catch(() => undefined)
+      if (dialogs <= 40) await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-${answer}.png`)]).catch(() => undefined)
       const texts = await run('/usr/bin/osascript', ['-e', `tell application "System Events" to get value of every static text of window 1 of process "${name}"`]).catch(String)
       await appendFile(join(out, 'dialogs.log'), `${dialogs} ${answer} ${name}: ${texts}\n`)
       // The field of the password has the focus. The one of the name is before it.
       const other = ADMIN ? `keystroke tab using shift down\ndelay 0.3\nkeystroke "a" using command down\nkeystroke "${ADMIN}"\ndelay 0.3\nkeystroke tab\ndelay 0.3\n` : ''
-      const keys = answer === 'cancel' ? 'key code 53' : `set frontmost of process "${name}" to true\ndelay 0.5\n${other}keystroke ${JSON.stringify(PASSWORD)}\ndelay 0.3\nkey code 36`
+      const keys = `set frontmost of process "${name}" to true\ndelay 0.5\n` + (answer === 'cancel' ? 'key code 53' : `${other}keystroke ${JSON.stringify(PASSWORD)}\ndelay 0.3\nkey code 36`)
       await run('/usr/bin/osascript', ['-e', `tell application "System Events"\n${keys}\nend tell`]).catch((e: Error) => appendFile(join(out, 'dialogs.log'), `${e.message}\n`))
       await pause(400)
-      await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-after.png`)]).catch(() => undefined)
+      if (dialogs <= 40) await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-after.png`)]).catch(() => undefined)
       await pause(2100)
       // The dialog did not take the keys. A window that the user closes gives the same answer to the app.
       again = name === last ? again + 1 : 0
@@ -223,7 +223,7 @@ test('the installed package', async () => {
       await window.screenshot({ path: join(out, 'setup-closed-dialog.png') })
       note(`${dialogs} dialogs closed. The app says "You closed the dialog of the system".`)
       // The other items continue: the dialog of the certificate also comes, and PHP and nginx download.
-      await expect(window.getByRole('button', { name: 'Try again' })).toBeEnabled({ timeout: 600_000 })
+      await expect(window.getByRole('button', { name: 'Try again' })).toBeEnabled({ timeout: 300_000 })
       await window.screenshot({ path: join(out, 'setup-closed-dialogs.png') })
       answer = 'accept'
       const before = dialogs
@@ -244,6 +244,8 @@ test('the installed package', async () => {
       await window.screenshot({ path: join(out, 'setup-done.png') })
       note(`All 4 items are "Done" after ${dialogs - before} password dialogs.`)
     })
+    // Without the setup, all the other rows fail for the same reason.
+    if (mac && results.at(-1)!.includes('\nFAIL')) throw new Error('The setup did not end.')
     await row('3', 'State of the helper, the CA and the terminal commands', async () => {
       await expect.poll(() => call('system:status'), { timeout: 30_000 }).toMatchObject({ helper: { installed: true, responding: true, outdated: false }, hosts: { state: 'ok' } })
       const { stores } = await ok('trust:status')
