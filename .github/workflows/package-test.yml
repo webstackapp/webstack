@@ -11,8 +11,8 @@ concurrency:
   group: package-test
   cancel-in-progress: true
 env:
-  INSTALLER_RUN: '52572389794'
-  INSTALLER_SHA256: 3a28f42fda43c81439235bcd4bcbc5aea5fa60507c5723ad849016d4b7c9d76d
+  INSTALLER_RUN: '52633309767'
+  INSTALLER_SHA256: 68c1c8c0fb83638d8da56ebfbe1be0067a6b4acb38d3ebfe88eca91354d7a795
 jobs:
   macos:
     strategy:
