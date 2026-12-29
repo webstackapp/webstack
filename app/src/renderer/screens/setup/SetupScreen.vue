@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // First start (APP-20): one list of what Webstack can set up. An item
 // that the user does not select shows on the System screen (APP-21).
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { bytes } from '@shared/format'
 import { VC_RUNTIME_LICENCE } from '@shared/runtimes'
@@ -47,6 +47,8 @@ interface Item {
 }
 
 const chosen = reactive<Record<Key, boolean>>({ dependency: true, hosts: true, https: true, runtimes: true, path: false })
+// The lines are from a different installation, or something changed them. The step corrects them.
+watch(() => integration.path?.state === 'changed', (changed) => changed && (chosen.path = true), { immediate: true })
 const failed = reactive<Partial<Record<Key, string | null>>>({})
 const working = ref<Key | null>(null)
 /** The user pressed "Set up" and all steps had their turn. */
@@ -114,7 +116,7 @@ const items = computed(() => {
       detail: t.path[system.app!.platform === 'win32' ? 'windows' : 'unix'],
       off: t.pathOff,
       ready: path !== null,
-      done: path !== null && path.state !== 'off',
+      done: path?.state === 'on',
       errors: [errors.path],
       run: () => integration.setPath(true),
     },

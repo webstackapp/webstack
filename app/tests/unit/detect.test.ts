@@ -108,6 +108,8 @@ describe('commands', () => {
     ['nuxt', 'nuxt dev --port 3000', 'bun.lock', 'bun run dev --port {port}'],
     ['vite', 'vite', 'package-lock.json', 'npm run dev -- --port {port} --strictPort'],
     ['vite', 'vite dev --open', 'pnpm-lock.yaml', 'pnpm run dev --port {port} --strictPort'],
+    ['vite', 'vp dev', 'pnpm-lock.yaml', 'pnpm run dev --port {port} --strictPort'],
+    ['vite', 'vp build', 'pnpm-lock.yaml', 'pnpm run dev'],
     ['vite', 'concurrently "vite" "tsc -w"', 'pnpm-lock.yaml', 'pnpm run dev'],
     ['express', 'node server.js', 'pnpm-lock.yaml', 'pnpm run dev'],
   ])('starts %s with the script "%s" (%s)', async (dep, dev, lock, cmd) => {

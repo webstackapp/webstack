@@ -391,7 +391,9 @@ Goals:
   it.
 - **WEB-23** With Apache, `.htaccess` files are honoured by default. `%{HTTPS}`
   and `%{REQUEST_SCHEME}` in a rewrite rule have the scheme of the browser, so a
-  file from a production site that redirects to HTTPS works.
+  file from a production site that redirects to HTTPS works. If the name of the
+  project folder has a `?`, a rewrite rule needs a target that starts with `/`,
+  for example `/index.php`: Apache reads the rest of a relative target as a query.
 - **WEB-24** Switching a project between nginx and Apache keeps all form
   settings (section 7.4). User-owned snippets and manual-mode files are
   specific to one server type; the app keeps them per type and warns that they
@@ -627,8 +629,9 @@ editor for project source code.
 
 ### 10.4 Database operations
 
-- **SVC-30** Per database: import an SQL dump from a file, export to an SQL dump
-  file (optionally compressed), drop (with confirmation), create.
+- **SVC-30** Per database: import an SQL dump from a file (with a confirmation,
+  because the file can replace tables), export to an SQL dump file (optionally
+  compressed), drop (with confirmation), create.
 - **SVC-31** "Open in database client" launches the user's external client for
   that database through a connection URL or a configurable command.
 - **SVC-32** The matching client programs (`mysql`, `mysqldump`, `mariadb`,

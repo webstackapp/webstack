@@ -82,6 +82,25 @@ test('a project gets a database, and the database stays when the project leaves'
   // The build arrived.
   await expect(window.getByRole('status').filter({ hasText: 'Not installed' })).not.toContainText('MySQL')
 
+  // An import can delete tables, so the app asks before it opens the dialog of the system.
+  await run.app.evaluate(({ dialog }) => {
+    const g = globalThis as { files?: number }
+    g.files = 0
+    dialog.showOpenDialog = () => (g.files!++, Promise.resolve({ canceled: true, filePaths: [] }))
+  })
+  const files = (): Promise<number> => run.app.evaluate(() => (globalThis as { files?: number }).files!)
+  const ask = window.getByRole('dialog', { name: 'Import a file into "shop"?' })
+  const importFile = card.getByRole('button', { name: 'Import a file into shop' })
+  await importFile.click()
+  await expect(ask).toContainText('export it first')
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await expect(ask).toBeHidden()
+  await importFile.click()
+  expect(await files()).toBe(0)
+  await ask.getByRole('button', { name: 'Select a file' }).click()
+  await expect.poll(files).toBe(1)
+  await expect(ask).toBeHidden()
+
   await card.getByRole('button', { name: 'More actions for MySQL 8.4' }).click()
   await window.getByRole('menuitem', { name: 'Remove from project' }).click()
   const leave = window.getByRole('dialog', { name: 'Remove MySQL 8.4 from "Shop"?' })

@@ -98,8 +98,8 @@ export class MainWindow {
       this.explain()
       return
     }
-    if (!settings.get().general.close_note) {
-      await settings.update({ general: { close_note: true } }).catch(() => undefined)
+    if (!settings.get().general.no_tray_note) {
+      await settings.update({ general: { no_tray_note: true } }).catch(() => undefined)
       const { title, detail, ok } = text.noTray
       await dialog.showMessageBox(window, { type: 'info', message: title, detail, buttons: [ok] })
     }

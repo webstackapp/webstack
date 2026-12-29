@@ -91,6 +91,8 @@ function handler(php: PhpAddress, platform: NodeJS.Platform): string {
 /** The front router ends HTTPS. PHP must see the original values (WEB-4). */
 function phpEnv(php: PhpAddress, { router, project, platform }: ServerInput): string[] {
   const https = `"req('X-Forwarded-Proto') == 'https'"`
+  const root = apacheRegex(slashes(join(project.root, project.web.document_root), platform)).replaceAll('#', '\\x23')
+  const anyFolder = platform === 'win32' ? '[a-z]:' : ''
   return [
     `ProxyFCGISetEnvIf "true" SERVER_PORT ${router.http}`,
     'ProxyFCGISetEnvIf "true" REQUEST_SCHEME http',
@@ -98,9 +100,10 @@ function phpEnv(php: PhpAddress, { router, project, platform }: ServerInput): st
     `ProxyFCGISetEnvIf ${https} REQUEST_SCHEME https`,
     'ProxyFCGISetEnvIf "true" !webstack_dollar',
     'ProxyFCGISetEnvIf "true" !webstack_percent',
-    ...('ports' in php ? balancerEnv(slashes(join(project.root, project.web.document_root), platform)) : []),
-    // Apache sends a file name with `%20` for a space, and a balancer adds the query.
-    `ProxyFCGISetEnvIf ${fileMatch(platform === 'win32' ? '/?([a-z]:/[^?]*\\.php)' : '(/[^?]*\\.php)')} SCRIPT_FILENAME "$1"`,
+    ...('ports' in php ? balancerEnv(root) : []),
+    // Apache sends a file name with `%20` for a space, and a balancer adds the
+    // query. The name of the project folder can also have a question mark.
+    `ProxyFCGISetEnvIf ${fileMatch(`${platform === 'win32' ? '/?' : ''}((?:${root}|${anyFolder})/[^?]*\\.php)`)} SCRIPT_FILENAME "$1"`,
   ]
 }
 
@@ -111,15 +114,14 @@ const fileMatch = (pattern: string): string =>
  * With a balancer, Apache before 2.4.62 puts the file name in PATH_INFO, and
  * SCRIPT_NAME has the path of the request or nothing. These lines give PHP the
  * same values as without a balancer, and keep the correct values of a newer
- * Apache.
+ * Apache. `root` is the document root as a regular expression.
  */
 function balancerEnv(root: string): string[] {
-  const dir = apacheRegex(root).replaceAll('#', '\\x23')
   return [
     `ProxyFCGISetEnvIf ${q("-z reqenv('SCRIPT_NAME') || reqenv('SCRIPT_NAME') =~ m#\\.php/#")} !PATH_INFO`,
     'ProxyFCGISetEnvIf "true" !PATH_TRANSLATED',
     `ProxyFCGISetEnvIf ${q("reqenv('SCRIPT_NAME') =~ m#^/.*?\\.php(/.*)$#")} PATH_INFO "$1"`,
-    `ProxyFCGISetEnvIf ${fileMatch(`/?${dir}(/[^?]*\\.php)`)} SCRIPT_NAME "$1"`,
+    `ProxyFCGISetEnvIf ${fileMatch(`/?${root}(/[^?]*\\.php)`)} SCRIPT_NAME "$1"`,
   ]
 }
 

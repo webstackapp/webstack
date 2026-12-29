@@ -12,8 +12,8 @@ function serverArgs(script: string): string[] {
   const port = /(^|\s)(-p|--port)[\s=]/.test(script) ? ['--port {port}'] : []
   if (plain(script, 'next dev')) return [...port, '-H {hostname}']
   if (plain(script, 'nuxt dev')) return port
-  // Without `--strictPort`, Vite takes a different port if this one is in use.
-  return plain(script, 'vite( dev| serve)?') ? ['--port {port} --strictPort'] : []
+  // Without `--strictPort`, Vite takes a different port if this one is in use. `vp` is Vite+.
+  return plain(script, '(vite( dev| serve)?|vp dev)') ? ['--port {port} --strictPort'] : []
 }
 
 /** `cmd` starts the script with the program `pm`. */

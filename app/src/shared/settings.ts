@@ -30,8 +30,9 @@ export const settingsSchema = z.object({
       /** The version that a notification told, and the version whose notice the user closed. */
       update_told: version,
       update_closed: version,
-      /** The user saw what occurs when the window closes. */
+      /** The user saw what occurs when the window closes: with a tray, and on a desktop without one. */
       close_note: z.boolean().default(false),
+      no_tray_note: z.boolean().default(false),
       /** The user saw that the app is not tested on Windows 10. */
       windows_10_note: z.boolean().default(false),
       /**

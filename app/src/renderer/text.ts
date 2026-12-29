@@ -626,6 +626,10 @@ export const text = {
     exports: 'Exporting',
     imported: (file: string, db: string) => `${file} is in the database ${db} now.`,
     exported: (db: string, file: string) => `The database ${db} is in the file ${file}.`,
+    importTitle: (db: string) => `Import a file into "${db}"?`,
+    importText:
+      'The import can delete or replace the tables that have the same names, also if it stops because of an error. You cannot undo this.\n\nIf the database has data that you need, export it first.',
+    importChoose: 'Select a file',
     openClient: 'Open in database program',
     dropTitle: (db: string) => `Delete the database "${db}"?`,
     dropText: (service: string, project: string | null) => `Webstack deletes it from ${service}, with all its tables.${project ? ` The project ${project} uses it.` : ''} You cannot undo this.`,
