@@ -43,6 +43,8 @@ export function caddy(value: string): string {
   // Caddy reads `{$NAME}` and `{env.NAME}` as variables, also in quotes.
   if (/\{(\$|env\.|file\.)/.test(value)) throw new AppError('INVALID', `"${value}" cannot be written to the Caddyfile.`)
   if (!value.includes('`')) return `\`${value}\``
+  // In double quotes, Caddy cannot read a backslash before a quote.
+  if (/\\("|$)/.test(value)) throw new AppError('INVALID', `"${value}" cannot be written to the Caddyfile.`)
   return `"${value.replace(/"/g, '\\"')}"`
 }
 
@@ -52,6 +54,15 @@ export function caddy(value: string): string {
  */
 export function apache(value: string): string {
   return `"${check(value).replace(/[\\"]/g, '\\$&').replaceAll('${', '${webstack_dollar}{')}"`
+}
+
+/**
+ * Apache: the folder of a `<Directory>` section. Apache reads it as a pattern,
+ * but does not find the folder when the special characters are escaped. So each
+ * of them becomes `?`, which matches one character.
+ */
+export function apacheFolder(path: string): string {
+  return apache(path.replace(/[*?[\]\\]/g, '?'))
 }
 
 /** Apache: text in a regular expression. */

@@ -353,7 +353,8 @@ describe.skipIf(!CADDY)('the admin port of a real Caddy', () => {
       await vi.waitFor(async () => expect(await page()).toContain('first'), 10_000)
       for (let n = 1; n <= 6; n++) {
         expect(await load(port, 'abc', config(`change ${n}`))).toBeNull()
-        expect(await page()).toContain(`change ${n}`)
+        // Caddy can close a new connection when it changes the listener.
+        await vi.waitFor(async () => expect(await page()).toContain(`change ${n}`))
       }
       expect(await load(port, 'wrong', config('bad'))).toContain('host not allowed')
       expect(await load(port, `127.0.0.1:${port}`, config('bad'))).toContain('host not allowed')

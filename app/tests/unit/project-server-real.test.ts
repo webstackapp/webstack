@@ -114,8 +114,8 @@ for (const { name, exe, config, args, php: kind, phpExe, tls } of CASES) describ
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), `ws it's $HOME "x" `))
-    site = at('site $1')
-    for (const d of ['conf', 'user/nginx', 'user/apache', 'files', 'run/tmp', 'run/sessions', 'logs', 'site $1/public/sub', 'site $1/public/files', 'site $1/public/app']) await mkdir(at(d), { recursive: true })
+    site = at('site $1 [a]')
+    for (const d of ['conf', 'user/nginx', 'user/apache', 'files', 'run/tmp', 'run/sessions', 'logs', 'site $1 [a]/public/sub', 'site $1 [a]/public/files', 'site $1 [a]/public/app']) await mkdir(at(d), { recursive: true })
     const file = (name: string, text: string) => writeFile(join(site, 'public', name), text)
     await file('index.php', `<?php header('Content-Type: application/json'); echo json_encode(['server' => $_SERVER, 'get' => $_GET,
       'ini' => ini_get_all(null, false), 'env' => getenv('APP_ENV'), 'all' => (string) E_ALL, 'post' => strlen(file_get_contents('php://input'))]);`)
@@ -247,7 +247,7 @@ for (const { name, exe, config, args, php: kind, phpExe, tls } of CASES) describ
 
   it.runIf(name === 'Apache')('reads .htaccess files (WEB-23)', async () => {
     await serve({ web: { ...base.web, url_handling: 'none' } })
-    const file = at('site $1/public/.htaccess')
+    const file = at('site $1 [a]/public/.htaccess')
     await writeFile(file, `
       Options -Indexes
       DirectoryIndex plain.php
@@ -298,7 +298,7 @@ for (const { name, exe, config, args, php: kind, phpExe, tls } of CASES) describ
               <Directory ${JSON.stringify(at('files'))}>
                 Require all granted
               </Directory>
-              <Directory ${JSON.stringify(at('site $1/public'))}>
+              <Directory ${JSON.stringify(at('site $1 ?a?/public'))}>
                 Options +Indexes
                 RewriteEngine Off
               </Directory>

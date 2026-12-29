@@ -133,6 +133,13 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm libarchive-tools xvfb libnss3-tools
 
+      # The router of the app needs the port. The image of the runner starts IIS.
+      - name: Port 80 is free
+        if: runner.os == 'Windows'
+        run: |
+          net stop W3SVC || true
+          if netstat -ano | grep -E ':80 +[^ ]+ +LISTENING'; then exit 1; fi
+
       - name: Install JS dependencies
         run: |
           corepack enable
