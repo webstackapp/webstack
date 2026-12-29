@@ -23,6 +23,8 @@ const PROFILE = mac ? join(homedir(), 'Library/Application Support/Webstack') : 
 const DATA = mac ? PROFILE : join(homedir(), '.local/share/webstack')
 const WORK = join(homedir(), 'webstack-test')
 const PASSWORD = process.env.TEST_PASSWORD ?? ''
+/** A different administrator than the user of the session. */
+const ADMIN = process.env.TEST_USER
 
 const run = async (file: string, args: string[], timeout = 60_000, env?: NodeJS.ProcessEnv): Promise<string> => {
   const r = await promisify(execFile)(file, args, { timeout, maxBuffer: 1e8, ...(env ? { env } : {}) }).catch((e: Error & { stdout?: string; stderr?: string }) => {
@@ -86,9 +88,13 @@ async function watchDialogs(): Promise<void> {
       await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-${answer}.png`)]).catch(() => undefined)
       const texts = await run('/usr/bin/osascript', ['-e', `tell application "System Events" to get value of every static text of window 1 of process "${name}"`]).catch(String)
       await appendFile(join(out, 'dialogs.log'), `${dialogs} ${answer} ${name}: ${texts}\n`)
-      const keys = answer === 'cancel' ? 'key code 53' : `set frontmost of process "${name}" to true\ndelay 0.5\nkeystroke ${JSON.stringify(PASSWORD)}\ndelay 0.3\nkey code 36`
+      // The field of the password has the focus. The one of the name is before it.
+      const other = ADMIN ? `keystroke tab using shift down\ndelay 0.3\nkeystroke "a" using command down\nkeystroke "${ADMIN}"\ndelay 0.3\nkeystroke tab\ndelay 0.3\n` : ''
+      const keys = answer === 'cancel' ? 'key code 53' : `set frontmost of process "${name}" to true\ndelay 0.5\n${other}keystroke ${JSON.stringify(PASSWORD)}\ndelay 0.3\nkey code 36`
       await run('/usr/bin/osascript', ['-e', `tell application "System Events"\n${keys}\nend tell`]).catch((e: Error) => appendFile(join(out, 'dialogs.log'), `${e.message}\n`))
-      await pause(2500)
+      await pause(400)
+      await run('/usr/sbin/screencapture', ['-x', join(out, `dialog-${dialogs}-after.png`)]).catch(() => undefined)
+      await pause(2100)
       // The dialog did not take the keys. A window that the user closes gives the same answer to the app.
       again = name === last ? again + 1 : 0
       last = name
