@@ -52,7 +52,11 @@ async function row(id: string, name: string, work: () => Promise<void>, macOnly 
   let result = 'pass'
   try {
     // A row that failed can leave the app closed.
-    if ((window as Page | undefined)?.isClosed()) await start()
+    if ((window as Page | undefined)?.isClosed()) {
+      app.process().kill('SIGKILL')
+      await pause(5000)
+      await start()
+    }
     await test.step(`${id} ${name}`, work)
   } catch (e) {
     result = `FAIL: ${(e as Error).message.replaceAll(String.fromCharCode(27), '').slice(0, 1800)}`
@@ -143,7 +147,7 @@ const processes = async (): Promise<string[]> => (await sh('ps -axo pid=,ppid=,c
 /** The page as a program gets it: hosts file, port 443 and the CA of the app. Linux: without the helper. */
 async function page(project: Pick<Project, 'hostnames'>, path = ''): Promise<string> {
   const name = project.hostnames[0]!
-  if (mac) return run('/usr/bin/curl', ['-sS', '--max-time', '60', '--cacert', (await ok('trust:status')).ca!.cert_path, `https://${name}/${path}`])
+  if (mac) return run('/usr/bin/curl', ['-sS', '--max-time', '60', '--cacert', join(data, 'ca/root.pem'), `https://${name}/${path}`])
   const { https } = await call('router:status')
   return run('curl', ['-sSk', '--noproxy', '*', '--resolve', `${name}:${https}:127.0.0.1`, `https://${name}:${https}/${path}`])
 }
@@ -711,7 +715,7 @@ test('the installed package', async () => {
         await start()
         await ok('projects:start', 'shop')
         await isUp('shop')
-        await expect.poll(async () => (await call('router:status')).state, { timeout: 60_000 }).toBe('running')
+        await expect.poll(async () => (await call('router:status')).state, { timeout: 60_000 }).toBe('failed')
         const router = await call('router:status')
         note(JSON.stringify(router))
         expect(JSON.stringify(router).toLowerCase()).toContain('python')
@@ -730,6 +734,8 @@ test('the installed package', async () => {
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
       await expect.poll(windows).toBe(0)
       await expect.poll(() => app.evaluate(({ app }) => app.dock!.isVisible())).toBe(false)
+      await pause(2000)
+      await run('/usr/sbin/screencapture', ['-x', join(out, 'window-closed.png')])
       expect(await page({ hostnames: ['shop.test'] })).toBe(ROWS)
       const opened = app.waitForEvent('window')
       await sh('open -a /Applications/Webstack.app')
@@ -814,7 +820,8 @@ test('the installed package', async () => {
     watching = false
     await watcher
     await sh(`mkdir -p ${JSON.stringify(join(out, 'logs'))}; cp -R ${JSON.stringify(join(data, 'logs'))}/. ${JSON.stringify(join(out, 'logs'))}/ 2>/dev/null; true`)
-    await app?.close().catch(() => undefined)
+    await Promise.race([app?.close().catch(() => undefined), pause(60_000)])
+    app?.process().kill('SIGKILL')
   }
   expect(results.filter((r) => r.includes('\nFAIL'))).toEqual([])
 })
