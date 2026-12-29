@@ -33,7 +33,9 @@ cargo test --workspace     # also builds the programs that the app tests use
 pnpm build                 # companion and app
 pnpm lint && pnpm typecheck
 pnpm test
-xvfb-run -a pnpm test:e2e  # without xvfb-run on a computer with a display
+# On a computer with a display, only `pnpm test:e2e`. Without `-noreset`, a test
+# can start while Xvfb starts again, and then it fails.
+xvfb-run -a -s '-screen 0 1280x1024x24 -noreset' pnpm test:e2e
 ```
 
 - Do not run the tests as root. PHP-FPM, Apache and the database servers refuse
