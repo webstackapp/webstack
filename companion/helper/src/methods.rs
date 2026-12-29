@@ -275,6 +275,15 @@ mod tests {
             .acquire(PortsAcquire { http, https: kept })
             .unwrap_err();
         assert_eq!(e.data.code, ErrorCode::PortInUse);
-        assert!(TcpListener::bind((Ipv4Addr::LOCALHOST, kept)).is_ok());
+        // A program that a different test starts at this time has a copy of the
+        // socket until it runs, so the port can be free a moment later.
+        let free = (0..200).any(|_| {
+            let bound = TcpListener::bind((Ipv4Addr::LOCALHOST, kept)).is_ok();
+            if !bound {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            bound
+        });
+        assert!(free);
     }
 }
