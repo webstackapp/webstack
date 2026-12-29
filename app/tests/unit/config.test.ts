@@ -4,7 +4,7 @@ import { projectSchema, type Project } from '@shared/project'
 import { apacheConfig } from '../../src/main/config/apache'
 import { nginxConfig } from '../../src/main/config/nginx'
 import { activeExtensions, fpmConfig, phpIni, type PhpBuild } from '../../src/main/config/php'
-import { apache, ini, nginx, nginxVar } from '../../src/main/config/quote'
+import { apache, apacheFolder, caddy, ini, nginx, nginxVar } from '../../src/main/config/quote'
 import type { ServerInput } from '../../src/main/config/types'
 import { manualConfig, missingInclude, onlyAddressDenied, parseConfigError, phpLoadErrors, phpSyntaxError } from '../../src/main/config/user-files'
 
@@ -170,8 +170,18 @@ describe('PHP', () => {
   })
 })
 
+describe('Caddy', () => {
+  it('escapes values', () => {
+    expect(caddy('/a "b"\\c')).toBe('`/a "b"\\c`')
+    expect(caddy('/a`b"\\c')).toBe('"/a`b\\"\\c"')
+    expect(() => caddy('/a`\\"b')).toThrow('cannot be written')
+    expect(() => caddy('/a`b\\')).toThrow('cannot be written')
+  })
+})
+
 describe('Apache', () => {
   it('escapes values', () => {
+    expect(apacheFolder('/a [b]/c*?\\d "e"')).toBe('"/a ?b?/c???d \\"e\\""')
     expect(apache('a "b" \\c $d ${E}')).toBe('"a \\"b\\" \\\\c $d ${webstack_dollar}{E}"')
   })
 

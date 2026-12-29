@@ -3,7 +3,7 @@
 import { join } from 'node:path'
 import { MAIN_CONFIG } from '@shared/config-file'
 import { COMPRESSIBLE, mimeLines } from './mime'
-import { apache as q, apacheRegex, slashes } from './quote'
+import { apache as q, apacheFolder, apacheRegex, slashes } from './quote'
 import { GENERATED, POST_EXTRA_MB, type ConfigFiles, type PhpAddress, type ServerInput, type TlsPort } from './types'
 import { APP, downPage, routeName, upstreams } from './upstreams'
 import { SERVER_SNIPPET, TOP_SNIPPET } from './user-files'
@@ -199,7 +199,7 @@ function files({ project, platform }: ServerInput): string {
 RedirectMatch 404 "/\\.(?!well-known(/|$))"
 ${project.mode === 'php' ? '' : '# This project does not run PHP. Do not send the source code.\nRedirectMatch 404 "\\.php(/|$)"\n'}
 DocumentRoot ${q(root)}
-<Directory ${q(platform === 'win32' ? root : root.replace(/[*?[\]]/g, '\\$&'))}>
+<Directory ${apacheFolder(root)}>
     Options FollowSymLinks${web.directory_listing ? ' Indexes' : ''}
     AllowOverride All
     Require all granted
