@@ -29,6 +29,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # Without `-noreset`, Xvfb starts again each time its last window closes. An app
+  # that starts at that moment gets no display, and its test fails.
+  XVFB: -screen 0 1280x1024x24 -noreset
 
 jobs:
   plan:
@@ -171,7 +174,7 @@ jobs:
       - name: Smoke test (dev build)
         if: runner.os != 'Windows'
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a pnpm test:e2e; else pnpm test:e2e; fi
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "$XVFB" pnpm test:e2e; else pnpm test:e2e; fi
 
       - name: Installers (electron-builder)
         env:
@@ -212,7 +215,7 @@ jobs:
           LIVE_CATALOG_KEEP: ${{ runner.temp }}/services
         run: |
           case "$RUNNER_OS" in
-            Linux) export WEBSTACK_EXE="$PWD/app/dist/linux-unpacked/webstack-app"; xvfb-run -a pnpm test:e2e ;;
+            Linux) export WEBSTACK_EXE="$PWD/app/dist/linux-unpacked/webstack-app"; xvfb-run -a -s "$XVFB" pnpm test:e2e ;;
             macOS) export WEBSTACK_EXE="$PWD/app/dist/mac-arm64/Webstack.app/Contents/MacOS/Webstack"; pnpm test:e2e ;;
             Windows) export WEBSTACK_EXE="$PWD/app/dist/win-unpacked/webstack.exe"; pnpm test:e2e ;;
           esac

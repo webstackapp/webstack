@@ -13,7 +13,8 @@ For each project, the app:
 
 ## Status
 
-Webstack is in early development and has no release yet. The issues and
+The installers are on the
+[releases page](https://github.com/webstackapp/webstack/releases). The issues and
 milestones of this repository track the work.
 
 ## How it gets its programs

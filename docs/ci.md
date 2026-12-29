@@ -5,7 +5,7 @@
 | `ci.yml` | Each pull request; each commit on `main` | `pnpm lint`, `vue-tsc`, Vitest; `cargo fmt --check`, `clippy`, `cargo test`; check of the RPC types; tests of the scripts. Linux only |
 | `integration.yml` | Label `ready` on a pull request to `main`; weekly; manual | Builds the companion and the installers. Tests with a test catalog (section 2), start time of a shim (NFR-3), window tests with Playwright, tests with the published catalog, check of the catalog schema (section 6). Linux, Windows and macOS |
 | `public-text.yml` | Pull requests, issues and comments | Check for personal information ([CONTRIBUTING.md](../CONTRIBUTING.md)) |
-| `release.yml` | A tag `v*` | Builds the installers and makes a draft release (section 4) |
+| `release.yml` | A tag `v*`; manual | Builds the installers and makes a draft release (section 4). Started by hand, it only builds the installers |
 
 All jobs run on GitHub-hosted runners. The tests that need admin dialogs, the
 stores of the system or a real desktop are manual:
@@ -83,15 +83,17 @@ The tests with real builds use the published catalog (section 1).
 ## 4. Release
 
 1. Set the version in `app/package.json` and `Cargo.toml` in a pull request.
-2. Do the tests of [release-checklist.md](release-checklist.md) that need no
-   installer of the release.
+2. Start `release.yml` by hand on the release commit. It builds the installers in
+   the same way, without a tag and without a release. GitHub deletes them after
+   one day. Do the tests of [release-checklist.md](release-checklist.md) with
+   them.
 3. Push the tag `v<version>`. `release.yml` stops if the tag and the version are
    different. It builds without a cache.
 4. Approve the job `release`. It makes a draft release with the installers, the
    file `SHA256SUMS`, and an attestation that names the commit and the workflow
    of each file.
-5. Complete the checklist with the installers of the draft. Then publish the
-   draft.
+5. Download the installers of the draft, and do the first rows of the checklist
+   again with them. Then publish the draft.
 6. The next daily run of the pipeline in the binaries repository writes the
    version to the catalog, and then the app tells its users. To do this
    immediately, start `pipeline.yml` there by hand.
