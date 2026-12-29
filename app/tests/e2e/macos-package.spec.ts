@@ -53,7 +53,7 @@ async function row(id: string, name: string, work: () => Promise<void>, macOnly 
   try {
     // A row that failed can leave the app closed.
     if ((window as Page | undefined)?.isClosed()) {
-      app.process().kill('SIGKILL')
+      await sh('pkill -KILL -f "Webstack.app/Contents/MacOS/Webstac[k]"').catch(() => undefined)
       await pause(5000)
       await start()
     }
@@ -741,9 +741,12 @@ test('the installed package', async () => {
       await sh('open -a /Applications/Webstack.app')
       window = await opened
       await expect.poll(() => app.evaluate(({ app }) => app.dock!.isVisible())).toBe(true)
-      expect((await sh('pgrep -f "Webstack.app/Contents/MacOS/Webstack$" | wc -l')).trim()).toBe('1')
+      expect((await sh('ps -axo command= | grep -c "^/Applications/Webstack.app/Contents/MacOS/Webstack"')).trim()).toBe('1')
       note('The Dock icon goes with the window, the project continues, and "open" shows the window again.')
       await window.waitForLoadState()
+      await pause(3000)
+      await run('/usr/sbin/screencapture', ['-x', join(out, 'window-again.png')])
+      expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.isVisible()))).toEqual([true])
     }, true)
 
     await row('25', 'Move of the data folder to a different disk and back', async () => {
@@ -763,6 +766,8 @@ test('the installed package', async () => {
           .poll(async () => ({ ...(JSON.parse(await readFile(file, 'utf8').catch(() => '{}')) as object), log: existsSync(join(to, 'logs/app/app.log')) }), { timeout: 240_000, intervals: [2000] })
           .not.toHaveProperty('move')
         data = to
+        // A move stops the projects.
+        await expect.poll(() => terminal(`cd ${WORK}/shop && webstack start`).catch(String), { timeout: 60_000, intervals: [3000] }).toContain('shop: running')
         await expect.poll(() => page({ hostnames: ['shop.test'] }).catch(String), { timeout: 180_000, intervals: [2000] }).toBe(ROWS)
         await expect.poll(async () => (to === DATA ? existsSync(from) : existsSync(join(from, 'builds'))), { timeout: 60_000 }).toBe(false)
         note(`data-folder.json: ${(await readFile(file, 'utf8').catch(() => 'none')).trim()}. Left in the old folder: ${(await readdir(from).catch(() => [])).join(', ')}`)
@@ -821,7 +826,7 @@ test('the installed package', async () => {
     await watcher
     await sh(`mkdir -p ${JSON.stringify(join(out, 'logs'))}; cp -R ${JSON.stringify(join(data, 'logs'))}/. ${JSON.stringify(join(out, 'logs'))}/ 2>/dev/null; true`)
     await Promise.race([app?.close().catch(() => undefined), pause(60_000)])
-    app?.process().kill('SIGKILL')
+    await sh('pkill -KILL -f "Webstack.app/Contents/MacOS/Webstac[k]"').catch(() => undefined)
   }
   expect(results.filter((r) => r.includes('\nFAIL'))).toEqual([])
 })
