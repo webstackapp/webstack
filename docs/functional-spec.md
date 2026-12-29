@@ -629,8 +629,9 @@ editor for project source code.
 
 ### 10.4 Database operations
 
-- **SVC-30** Per database: import an SQL dump from a file, export to an SQL dump
-  file (optionally compressed), drop (with confirmation), create.
+- **SVC-30** Per database: import an SQL dump from a file (with a confirmation,
+  because the file can replace tables), export to an SQL dump file (optionally
+  compressed), drop (with confirmation), create.
 - **SVC-31** "Open in database client" launches the user's external client for
   that database through a connection URL or a configurable command.
 - **SVC-32** The matching client programs (`mysql`, `mysqldump`, `mariadb`,

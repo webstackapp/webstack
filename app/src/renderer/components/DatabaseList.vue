@@ -22,6 +22,8 @@ const projects = useProjectsStore()
 const t = text.services
 const error = ref<string | null>(null)
 const dropping = ref<DatabaseView | null>(null)
+/** The name of the database for the question before an import. */
+const importing = ref<string | null>(null)
 const busy = ref(false)
 
 const result = computed(() => {
@@ -37,6 +39,7 @@ const nameOf = (id: string | null): string | null => (id === null ? null : (proj
 
 function transfer(job: 'import' | 'export', db: string): void {
   error.value = null
+  importing.value = null
   void services.transfer(job, props.instance.id, db)
 }
 async function open(db: string): Promise<void> {
@@ -82,7 +85,7 @@ const menu = (d: DatabaseView): DropdownMenuItem[][] => [
           :aria-label="(job === 'import' ? t.importNamed : t.exportNamed)(d.name)"
           :loading="jobOf(d.name) === job"
           :disabled="!!jobOf(d.name) || !instance.version"
-          @click="transfer(job, d.name)"
+          @click="job === 'import' ? (importing = d.name) : transfer(job, d.name)"
         />
         <UDropdownMenu
           :items="menu(d)"
@@ -118,6 +121,27 @@ const menu = (d: DatabaseView): DropdownMenuItem[][] => [
     >
       {{ error || result?.text }}
     </p>
+    <AppDialog
+      v-if="importing !== null"
+      :title="t.importTitle(importing)"
+      @close="importing = null"
+    >
+      <p class="whitespace-pre-line">
+        {{ t.importText }}
+      </p>
+      <template #footer>
+        <UButton
+          color="neutral"
+          variant="outline"
+          :label="text.common.cancel"
+          @click="importing = null"
+        />
+        <UButton
+          :label="t.importChoose"
+          @click="transfer('import', importing)"
+        />
+      </template>
+    </AppDialog>
     <AppDialog
       v-if="dropping"
       :title="t.dropTitle(dropping.name)"
