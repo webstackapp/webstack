@@ -224,7 +224,11 @@ test('the commands of Webstack work in terminals (CLI-10)', async () => {
   const item = window.getByRole('listitem').filter({ hasText: 'php and node on the command line' })
   for (const name of ['Addresses such as shop.test', 'HTTPS without warnings']) await window.getByRole('switch', { name }).click()
   await expect(item.getByText('Without this, a terminal does not use')).toBeVisible()
-  await item.getByRole('switch').click()
+  // The lines of a different installation: the setup corrects them.
+  await app.evaluate(() => (globalThis as { path?: (path: string, before: unknown[]) => void }).path!('changed', []))
+  await window.reload()
+  await expect(item.getByRole('switch')).toBeChecked()
+  for (const name of ['Addresses such as shop.test', 'HTTPS without warnings']) await window.getByRole('switch', { name }).click()
   await window.getByRole('button', { name: 'Set up' }).click()
   await expect(item.getByText('Done')).toBeVisible()
   await shot('setup-path')
