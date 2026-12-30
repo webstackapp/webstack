@@ -33,3 +33,30 @@ test('a new value of a version file waits for the user', async () => {
     await run.close()
   }
 })
+
+test('the project screen helps with an address of Vite that Safari does not load', async () => {
+  const run = await launch()
+  try {
+    const { app, window, dir } = run
+    const root = join(dir, 'lara')
+    await mkdir(root)
+    await window.evaluate(
+      (r) => (globalThis as unknown as { webstack: { invoke(c: string, p: unknown): Promise<unknown> } }).webstack.invoke('projects:create', { name: 'Lara', root: r, mode: 'php', php_line: '8.5' }),
+      root,
+    )
+    await window.reload()
+    await window.getByRole('link', { name: 'Lara' }).first().click()
+    // Only macOS looks for the file, so the test sends the event.
+    const send = (list: string[]): Promise<void> => app.evaluate(({ BrowserWindow }, l) => BrowserWindow.getAllWindows()[0]!.webContents.send('vite-http:change', l), list)
+    await send(['lara'])
+    const notice = window.getByRole('status').filter({ hasText: 'Then add this to the Vite config: server: { origin: process.env.WEBSTACK_DEV_URL }' })
+    await expect(notice).toContainText('Give the Vite process its own address in "Processes".')
+    await expect(notice.getByRole('button', { name: 'Copy the line' })).toBeVisible()
+    await expect(notice.getByRole('button', { name: 'Close' })).toBeVisible()
+    if (process.env.SCREENSHOT_DIR) await window.screenshot({ path: join(process.env.SCREENSHOT_DIR, 'vite-http.png') })
+    await send([])
+    await expect(notice).toBeHidden()
+  } finally {
+    await run.close()
+  }
+})

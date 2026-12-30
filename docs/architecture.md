@@ -1124,7 +1124,10 @@ A process marked "serves HTTP" can get an extra hostname (PROC-16).
   hostname that it came from.
 - Without `server.origin`, the Vite plugin of Laravel puts a local `http` address
   in the page, for example `http://[::1]:5173`. Chrome loads these files on an
-  `https` page, but Safari blocks them.
+  `https` page, but Safari blocks them. On macOS, the app watches the file `hot`
+  in the document root of each PHP project with HTTPS. If its address is `http`,
+  the project screen shows the line for the Vite config. "Close" hides the
+  message until the app starts again.
 - The pages of the project load scripts from this hostname. The router accepts
   their origins (`Access-Control-Allow-Origin`), because Vite accepts only
   `localhost`.

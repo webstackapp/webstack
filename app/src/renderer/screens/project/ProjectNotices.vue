@@ -6,6 +6,7 @@ import type { VersionChange } from '@shared/detect'
 import type { ProjectView } from '@shared/project'
 import { isActive, missingBuilds } from '@shared/runtimes'
 import { neededPhp } from '@shared/tools'
+import { VITE_ORIGIN } from '@shared/vite'
 import { call, errorOf } from '../../api'
 import AddServiceDialog from '../../components/AddServiceDialog.vue'
 import Notice from '../../components/Notice.vue'
@@ -56,9 +57,11 @@ const versions = computed(() => projects.versionChanges.filter((c) => c.project 
 const mailBlocked = computed(
   () => !!runs.status(project.value.id).mail_blocked && !project.value.services.some((s) => services.view.instances.some((i) => i.id === s.instance && i.service === 'mailpit')),
 )
+/** The process gives `WEBSTACK_DEV_URL` only if it has an address. */
+const viteHttp = computed(() => projects.viteHttp.includes(project.value.id) && t.viteHttp(project.value.commands.some((c) => c.serves_http?.hostname)))
 const slow = computed(() => !!runs.status(project.value.id).slow)
 const message = computed(() => failed.value ?? props.error)
-const any = computed(() => props.view.folder_missing || missing.value.length || unresolved.value.length || trouble.value || failedTasks.value.length || mailBlocked.value || slow.value || versions.value.length || message.value)
+const any = computed(() => props.view.folder_missing || missing.value.length || unresolved.value.length || trouble.value || failedTasks.value.length || mailBlocked.value || viteHttp.value || slow.value || versions.value.length || message.value)
 
 /** An old catalog and more software on the system (PLT-4) need a confirmation. */
 async function install(confirmed: boolean): Promise<void> {
@@ -81,6 +84,9 @@ async function applyVersion({ patch }: VersionChange): Promise<void> {
 }
 async function runAgain(task: string, blocked: boolean): Promise<void> {
   failed.value = await errorOf(call(blocked ? 'commands:allow-builds' : 'commands:start', project.value.id, task))
+}
+async function copyLine(): Promise<void> {
+  await navigator.clipboard.writeText(VITE_ORIGIN)
 }
 const button = { color: 'neutral', variant: 'outline' } as const
 </script>
@@ -187,6 +193,22 @@ const button = { color: 'neutral', variant: 'outline' } as const
             v-bind="button"
             :label="t.ignoreVersion"
             @click="call('versions:ignore', project.id, v.field)"
+          />
+        </template>
+      </Notice>
+      <Notice v-if="viteHttp">
+        {{ viteHttp }}
+        <code class="rounded bg-elevated px-1 select-text">{{ VITE_ORIGIN }}</code>
+        <template #actions>
+          <UButton
+            v-bind="button"
+            :label="t.copyLine"
+            @click="copyLine"
+          />
+          <UButton
+            v-bind="button"
+            :label="text.common.close"
+            @click="call('vite-http:dismiss', project.id)"
           />
         </template>
       </Notice>

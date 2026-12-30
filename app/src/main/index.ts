@@ -34,6 +34,7 @@ import { AppLog } from './logs/app-log'
 import { CommandLine } from './cli'
 import { openProject } from './projects/open'
 import { VersionFiles } from './projects/version-files'
+import { HotFiles } from './projects/hot-file'
 import { BlockedMail } from './runtime/blocked-mail'
 import { Router } from './runtime/router'
 import { CustomExtensions } from './runtime/custom-extensions'
@@ -282,10 +283,14 @@ if (!app.requestSingleInstanceLock() || process.argv.includes(QUIT)) {
     const versions = new VersionFiles({ data, projects: core.projects, platform: process.platform, detect: (project) => detectAgain(core, runtimes, project) })
     versions.on('change', (list) => window.send('versions:change', list))
     void versions.refresh()
+    const hotFiles = new HotFiles({ projects: core.projects, platform: process.platform })
+    hotFiles.on('change', (list) => window.send('vite-http:change', list))
+    void hotFiles.refresh()
     // GIT-5, CLI-19
     const setActive = (active: boolean): void => {
       git.setActive(active)
       versions.setActive(active)
+      hotFiles.setActive(active)
     }
     app.on('browser-window-focus', () => setActive(true))
     app.on('browser-window-blur', () => setActive(false))
@@ -304,7 +309,7 @@ if (!app.requestSingleInstanceLock() || process.argv.includes(QUIT)) {
       files: [...['main', 'preload', 'renderer'].map((part) => join(__dirname, '..', part, 'licences.json')), join(app.getAppPath(), 'resources/licences.json')],
       catalog: (build) => runtimes.entry(build),
     })
-    registerIpcHandlers({ licences, core, firstFolder, dataMove: mover, checks, diagnostics, apps, git, versions, terminal, runner, router, system, runtimes, certs, configs, editors: windows, services, blockedMail, extensions: new CustomExtensions(base), commandPath }, isTrustedSender)
+    registerIpcHandlers({ licences, core, firstFolder, dataMove: mover, checks, diagnostics, apps, git, versions, hotFiles, terminal, runner, router, system, runtimes, certs, configs, editors: windows, services, blockedMail, extensions: new CustomExtensions(base), commandPath }, isTrustedSender)
     runner.on('status', (status) => {
       tray.changed()
       notices.project(status)
@@ -399,6 +404,7 @@ if (!app.requestSingleInstanceLock() || process.argv.includes(QUIT)) {
       router.close()
       git.close()
       versions.close()
+      hotFiles.close()
       blockedMail.close()
       await atMost(SERVERS_MS, stopCompanion())
       await atMost(SHIMS_MS, shims.close())

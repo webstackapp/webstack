@@ -54,6 +54,10 @@ export class FolderWatchers {
     }
   }
 
+  ids(): string[] {
+    return [...this.all.keys()]
+  }
+
   forget(id: string): void {
     this.all.get(id)?.watcher.close()
     this.all.delete(id)

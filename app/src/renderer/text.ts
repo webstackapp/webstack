@@ -255,6 +255,8 @@ export const text = {
     taskFailed: (name: string, detail: string | null) => [`The task "${name}" failed.`, detail].filter(Boolean).join(' '),
     mailBlocked: 'PHP wanted to send mail with mail(). Webstack did not send it, because the project does not use Mailpit. Mailpit catches the mail and shows it, and no mail leaves this computer.',
     addMailpit: 'Add Mailpit',
+    viteHttp: (address: boolean) => `Safari does not load the styles and scripts of Vite, because their address is not HTTPS. ${address ? 'Add' : 'Give the Vite process its own address in "Processes". Then add'} this to the Vite config:`,
+    copyLine: 'Copy the line',
     showOutput: 'Show output',
     runAgain: 'Run again',
     allowBuilds: 'Allow and run again',

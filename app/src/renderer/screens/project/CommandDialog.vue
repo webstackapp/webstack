@@ -3,6 +3,7 @@
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { devHostname, proxyCommand, type CommandInput, type Project, type ProjectCommand, type ProjectPatch } from '@shared/project'
 import { uniqueId } from '@shared/slug'
+import { VITE_ORIGIN } from '@shared/vite'
 import AppDialog from '../../components/AppDialog.vue'
 import EnvList from '../../components/EnvList.vue'
 import SettingRow from '../../components/SettingRow.vue'
@@ -57,10 +58,9 @@ const uses = [php && text.phpLine(php.line), node && `Node ${node.line}`, node &
 const webHint = computed(() => (!form.web ? t.webOff : form.port ? t.webFixed : http && !http.fixed ? t.webPort(http.port) : t.webNewPort))
 const policies = (['on-failure', 'always', 'never'] as const).map((value) => ({ value, label: t.policies[value] }))
 
-const VITE = 'server: { origin: process.env.WEBSTACK_DEV_URL }'
 const copied = ref(false)
 async function copy(): Promise<void> {
-  await navigator.clipboard.writeText(VITE)
+  await navigator.clipboard.writeText(VITE_ORIGIN)
   copied.value = true
 }
 
@@ -196,7 +196,7 @@ async function remove(): Promise<void> {
         >
           {{ t.vite }}
           <div class="flex items-center gap-2">
-            <code class="min-w-0 flex-1 rounded bg-elevated px-2 py-1 break-all select-text">{{ VITE }}</code>
+            <code class="min-w-0 flex-1 rounded bg-elevated px-2 py-1 break-all select-text">{{ VITE_ORIGIN }}</code>
             <UButton
               color="neutral"
               variant="ghost"
