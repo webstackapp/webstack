@@ -1,0 +1,97 @@
+# Temporary: tests the macOS installer of a `release.yml` run on a real system.
+name: package-test
+on:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/package-test.yml, app/tests/e2e/macos-package.spec.ts]
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: package-test
+  cancel-in-progress: true
+env:
+  INSTALLER_RUN: '52648858132'
+  INSTALLER_SHA256: 89c260b50ccb888c877053e909fce58c733e61f733411c8c91c761576ca5bdfc
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        # xcode-27 has macOS 27.
+        image: [macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Install the tools
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Get the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/results"
+          gh run download "$INSTALLER_RUN" --repo "$GITHUB_REPOSITORY" --name installers-macos --dir "$RUNNER_TEMP/dmg"
+          file=$(find "$RUNNER_TEMP/dmg" -name '*.dmg')
+          echo "$INSTALLER_SHA256  $file" | shasum -a 256 -c
+          # As a browser does.
+          xattr -w com.apple.quarantine '0081;00000000;Safari;' "$file"
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/volume" "$file"
+          ls -la "$RUNNER_TEMP/volume"
+          cp -R "$RUNNER_TEMP/volume/Webstack.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/volume"
+      - name: Start it as a download
+        timeout-minutes: 3
+        run: |
+          {
+            sw_vers
+            spctl --status || true
+            xattr -r /Applications/Webstack.app | grep -c quarantine || true
+          } > "$RUNNER_TEMP/results/download.txt" 2>&1
+          # It waits while macOS shows a question about the app.
+          open /Applications/Webstack.app > "$RUNNER_TEMP/results/open.txt" 2>&1 &
+          sleep 15
+          screencapture -x "$RUNNER_TEMP/results/download.png" || true
+          ps -axo pid,stat,command | grep -E 'Webstack.app|CoreServicesUIAgent' | grep -v grep >> "$RUNNER_TEMP/results/download.txt" || true
+          cat "$RUNNER_TEMP/results/download.txt"
+          killall CoreServicesUIAgent || true
+          sleep 2
+          pkill -KILL -f Webstack.app/Contents || true
+          kill %1 || true
+          # The same result as "Open Anyway".
+          xattr -dr com.apple.quarantine /Applications/Webstack.app
+          rm -rf "$HOME/Library/Application Support/Webstack"
+      - name: Test
+        timeout-minutes: 65
+        run: |
+          # The usual shell of a Mac.
+          sudo chsh -s /bin/zsh "$USER"
+          export SHELL=/bin/zsh
+          TEST_PASSWORD=$(openssl rand -hex 12)
+          echo "::add-mask::$TEST_PASSWORD"
+          export TEST_PASSWORD PACKAGE_TEST="$RUNNER_TEMP/results"
+          # The dialogs of the system ask for the password of the user.
+          known() { dscl . -authonly "$1" "$TEST_PASSWORD" > /dev/null 2>&1; }
+          sudo dscl . -passwd "/Users/$USER" "$TEST_PASSWORD" || true
+          known "$USER" || sudo sysadminctl -resetPasswordFor "$USER" -newPassword "$TEST_PASSWORD" || true
+          if ! known "$USER"; then
+            # A second administrator, for the same dialogs.
+            sudo sysadminctl -addUser tester -fullName Tester -password "$TEST_PASSWORD" -admin
+            known tester
+            export TEST_USER=tester
+          fi
+          echo "Administrator for the dialogs: ${TEST_USER:-$USER}"
+          pnpm --filter @webstack/app exec playwright test --trace off macos-package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: results-${{ matrix.image }}
+          retention-days: 2
+          path: ${{ runner.temp }}/results
