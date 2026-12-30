@@ -12,6 +12,8 @@ export const useProjectsStore = defineStore('projects', () => {
   const loaded = ref(false)
   /** The version files with a new value (CLI-19). */
   const versionChanges = shallowRef<VersionChange[]>([])
+  /** The projects whose Vite has an address that Safari does not load. */
+  const viteHttp = shallowRef<string[]>([])
   /** Shared by the sidebar and the home screen. */
   const filter = ref('')
 
@@ -33,6 +35,8 @@ export const useProjectsStore = defineStore('projects', () => {
   async function loadVersions(): Promise<void> {
     window.webstack.on('versions:change', (list) => (versionChanges.value = list))
     versionChanges.value = await call('versions:list')
+    window.webstack.on('vite-http:change', (list) => (viteHttp.value = list))
+    viteHttp.value = await call('vite-http:list')
   }
 
   /** Reads the list again after a change. Returns the error text, or null. */
@@ -61,5 +65,5 @@ export const useProjectsStore = defineStore('projects', () => {
     return r.ok ? { id: r.value.id } : { error: r.error.message }
   }
 
-  return { list, problems, loaded, versionChanges, loadVersions, filter, filtered, byId, load, update, relocate, setManual, remove, addExtension, switchExtension, removeExtension, create, duplicate }
+  return { list, problems, loaded, versionChanges, viteHttp, loadVersions, filter, filtered, byId, load, update, relocate, setManual, remove, addExtension, switchExtension, removeExtension, create, duplicate }
 })

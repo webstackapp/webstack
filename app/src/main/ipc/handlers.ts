@@ -30,6 +30,7 @@ import type { BlockedMail } from '../runtime/blocked-mail'
 import type { CustomExtensions } from '../runtime/custom-extensions'
 import type { Router } from '../runtime/router'
 import type { VersionFiles } from '../projects/version-files'
+import type { HotFiles } from '../projects/hot-file'
 import type { ProjectRunner } from '../runtime/runner'
 import type { Services } from '../services/services'
 import type { CommandPath } from '../shims/command-path'
@@ -83,6 +84,7 @@ export interface Parts {
   apps: ExternalApps
   git: Repositories
   versions: VersionFiles
+  hotFiles: HotFiles
   /** Opens the terminal of a project, and runs a command there. */
   terminal: (project: string, command?: string[]) => Promise<null>
   runner: ProjectRunner
@@ -102,7 +104,7 @@ export interface Parts {
 }
 
 const createHandlers = (
-  { core, firstFolder, dataMove, apps, git, versions, terminal, runner, router, system, runtimes, licences, certs, configs, editors, services, blockedMail, extensions, commandPath, checks, diagnostics }: Parts,
+  { core, firstFolder, dataMove, apps, git, versions, hotFiles, terminal, runner, router, system, runtimes, licences, certs, configs, editors, services, blockedMail, extensions, commandPath, checks, diagnostics }: Parts,
   logs: LogReader,
 ): { [C in CoreChannel]: Handler<C> } => ({
   'app:info': async (): Promise<AppInfo> => ({
@@ -399,6 +401,11 @@ const createHandlers = (
     }),
   'versions:list': () => versions.list(),
   'versions:ignore': (_e, id, field) => versions.ignore(id, field).then(() => null),
+  'vite-http:list': () => hotFiles.list(),
+  'vite-http:dismiss': (_e, id) => {
+    hotFiles.dismiss(id)
+    return null
+  },
   'projects:open': (_e, id, hostname) =>
     result(async () => {
       await openProject(core.projects.get(id), router, hostname)

@@ -250,6 +250,9 @@ export interface IpcInvokeMap {
   'versions:list': { args: []; result: VersionChange[] }
   /** The notice stays away until the file changes again. */
   'versions:ignore': { args: [project: string, field: VersionChange['field']]; result: null }
+  /** The projects whose Vite has an address that Safari does not load. Each later change comes with the event `vite-http:change`. */
+  'vite-http:list': { args: []; result: string[] }
+  'vite-http:dismiss': { args: [project: string]; result: null }
   /** Opens a hostname of the project in the default browser. The default is the primary hostname. */
   'projects:open': { args: [id: string, hostname?: string]; result: Result<null> }
   /** Shows the project folder in the file manager. */
@@ -274,6 +277,7 @@ export interface IpcEventMap {
   'system:status': SystemStatus
   'services:change': ServicesView
   'versions:change': VersionChange[]
+  'vite-http:change': string[]
   'git:change': GitView
   /** The clone that runs now. */
   'git:clone': GitRun
@@ -295,7 +299,7 @@ export type WebstackApi = {
 
 export const IPC_EVENTS: readonly IpcEvent[] = [
   'app:open', 'projects:status', 'projects:change', 'config:change', 'router:status', 'system:status', 'runtimes:change', 'downloads:change', 'certs:status', 'services:change', 'git:change', 'git:clone',
-  'versions:change', 'move:change',
+  'versions:change', 'vite-http:change', 'move:change',
 ]
 
 /** The type check fails if a channel is not in the list. */
@@ -426,6 +430,8 @@ export const IPC_CHANNELS: readonly IpcChannel[] = complete([
   'projects:differences',
   'versions:list',
   'versions:ignore',
+  'vite-http:list',
+  'vite-http:dismiss',
   'projects:open',
   'projects:reveal',
   'dialog:folder',
