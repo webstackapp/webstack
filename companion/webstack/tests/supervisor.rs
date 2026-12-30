@@ -838,7 +838,8 @@ fn guard_stops_the_child_without_a_parent() {
     );
     let status = Command::new("/bin/sh").args(["-c", &script]).status();
     assert!(status.unwrap().success());
-    let text = wait_file(&report, |t| t.lines().count() == 2);
+    // The guard can write a line in parts.
+    let text = wait_file(&report, |t| t.matches('\n').count() == 2);
     let mut lines = text.lines();
     let pid: u32 = lines.next().unwrap()["pid ".len()..].parse().unwrap();
     assert_eq!(lines.next(), Some("signal 15"));
